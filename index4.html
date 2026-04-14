@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calcul Différentiel et Intégral - Application Interactive</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f0f0f0;
+            border-bottom: 3px solid #ddd;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            background: #e0e0e0;
+            border: none;
+            font-size: 16px;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            background: #d0d0d0;
+        }
+
+        .tab.active {
+            background: white;
+            border-bottom: 3px solid #667eea;
+            transform: translateY(3px);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+
+        .card h3 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+        }
+
+        .exercise {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .question {
+            font-weight: bold;
+            color: #2a5298;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 5px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .result.success {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+
+        .result.info {
+            background: #d1ecf1;
+            border: 2px solid #17a2b8;
+            color: #0c5460;
+        }
+
+        .formula {
+            background: #f0f7ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            border-left: 4px solid #667eea;
+        }
+
+        .graph-container {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        canvas {
+            max-width: 100%;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+        }
+
+        .method-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .method-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .method-card:hover {
+            border-color: #667eea;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .method-card.selected {
+            border-color: #667eea;
+            background: #f0f7ff;
+        }
+
+        .steps {
+            background: #fff9e6;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .steps ol {
+            margin-left: 20px;
+        }
+
+        .steps li {
+            margin: 8px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1 1 50%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Calcul Différentiel et Intégral</h1>
+            <p class="subtitle">Techniques fondamentales - Programme CPGE</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showSection('derivation')">Dérivation</button>
+            <button class="tab" onclick="showSection('primitives')">Primitives</button>
+            <button class="tab" onclick="showSection('integration')">Intégration</button>
+            <button class="tab" onclick="showSection('edl')">Équations différentielles</button>
+            <button class="tab" onclick="showSection('taylor')">Développements limités</button>
+        </div>
+
+        <div class="content">
+            <!-- Section Dérivation -->
+            <div id="derivation" class="section active">
+                <h2>🔍 Dérivation</h2>
+                
+                <div class="card">
+                    <h3>Calculateur de dérivée</h3>
+                    <div class="exercise">
+                        <div class="input-group">
+                            <label>Sélectionnez le type de fonction :</label>
+                            <select id="derivType" onchange="updateDerivForm()">
+                                <option value="polynomial">Polynomiale: ax^n</option>
+                                <option value="exp">Exponentielle: e^(ax)</option>
+                                <option value="ln">Logarithme: ln(ax+b)</option>
+                                <option value="trig">Trigonométrique</option>
+                                <option value="composite">Composée: f(g(x))</option>
+                                <option value="product">Produit: f(x)·g(x)</option>
+                                <option value="quotient">Quotient: f(x)/g(x)</option>
+                            </select>
+                        </div>
+
+                        <div id="derivInputs">
+                            <div class="input-group">
+                                <label>Coefficient a :</label>
+                                <input type="text" id="derivA" value="1">
+                            </div>
+                            <div class="input-group">
+                                <label>Exposant n :</label>
+                                <input type="text" id="derivN" value="2">
+                            </div>
+                        </div>
+
+                        <button onclick="calculateDerivative()">Calculer la dérivée</button>
+                        <button onclick="showDerivRules()">Voir les règles</button>
+
+                        <div id="derivResult" class="result"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Règles de dérivation</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fonction f(x)</th>
+                                <th>Dérivée f'(x)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>x<sup>n</sup></td><td>n·x<sup>n-1</sup></td></tr>
+                            <tr><td>e<sup>x</sup></td><td>e<sup>x</sup></td></tr>
+                            <tr><td>ln(x)</td><td>1/x</td></tr>
+                            <tr><td>sin(x)</td><td>cos(x)</td></tr>
+                            <tr><td>cos(x)</td><td>-sin(x)</td></tr>
+                            <tr><td>tan(x)</td><td>1 + tan²(x) = 1/cos²(x)</td></tr>
+                            <tr><td>u·v</td><td>u'·v + u·v'</td></tr>
+                            <tr><td>u/v</td><td>(u'·v - u·v')/v²</td></tr>
+                            <tr><td>f(g(x))</td><td>g'(x)·f'(g(x))</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Section Primitives -->
+            <div id="primitives" class="section">
+                <h2>∫ Primitives</h2>
+                
+                <div class="card">
+                    <h3>Calculateur de primitives</h3>
+                    <div class="exercise">
+                        <div class="input-group">
+                            <label>Type de fonction à intégrer :</label>
+                            <select id="primType" onchange="updatePrimForm()">
+                                <option value="polynomial">x^n</option>
+                                <option value="exp">e^(ax)</option>
+                                <option value="inv">1/x</option>
+                                <option value="trig">Trigonométrique</option>
+                                <option value="rational">Fraction rationnelle</option>
+                            </select>
+                        </div>
+
+                        <div id="primInputs">
+                            <div class="input-group">
+                                <label>Exposant n :</label>
+                                <input type="text" id="primN" value="2">
+                            </div>
+                        </div>
+
+                        <button onclick="calculatePrimitive()">Calculer la primitive</button>
+                        <button onclick="showPrimTable()">Table des primitives</button>
+
+                        <div id="primResult" class="result"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Méthodes de primitivation</h3>
+                    <div class="method-selector">
+                        <div class="method-card" onclick="showMethod('substitution')">
+                            <h4>🔄 Changement de variable</h4>
+                            <p>Substitution u = g(x)</p>
+                        </div>
+                        <div class="method-card" onclick="showMethod('parties')">
+                            <h4>✖️ Intégration par parties</h4>
+                            <p>∫u·v' = u·v - ∫u'·v</p>
+                        </div>
+                        <div class="method-card" onclick="showMethod('decomposition')">
+                            <h4>➗ Décomposition</h4>
+                            <p>Éléments simples</p>
+                        </div>
+                    </div>
+                    <div id="methodExplanation" class="info-box" style="display:none;"></div>
+                </div>
+            </div>
+
+            <!-- Section Intégration -->
+            <div id="integration" class="section">
+                <h2>📐 Intégration définie</h2>
+                
+                <div class="card">
+                    <h3>Calcul d'intégrale définie</h3>
+                    <div class="exercise">
+                        <div class="input-group">
+                            <label>Fonction à intégrer :</label>
+                            <select id="integralFunc">
+                                <option value="x2">x²</option>
+                                <option value="x3">x³</option>
+                                <option value="exp">e^x</option>
+                                <option value="sin">sin(x)</option>
+                                <option value="cos">cos(x)</option>
+                                <option value="inv">1/x</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Borne inférieure a :</label>
+                            <input type="text" id="integralA" value="0">
+                        </div>
+
+                        <div class="input-group">
+                            <label>Borne supérieure b :</label>
+                            <input type="text" id="integralB" value="1">
+                        </div>
+
+                        <button onclick="calculateIntegral()">Calculer ∫<sub>a</sub><sup>b</sup> f(x)dx</button>
+                        <button onclick="visualizeIntegral()">Visualiser</button>
+
+                        <div id="integralResult" class="result"></div>
+                        
+                        <div class="graph-container" id="integralGraph" style="display:none;">
+                            <canvas id="integralCanvas" width="600" height="400"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Propriétés des intégrales</h3>
+                    <div class="info-box">
+                        <h4>Linéarité :</h4>
+                        <div class="formula">∫[a,b] (αf + βg) = α∫[a,b] f + β∫[a,b] g</div>
+                    </div>
+                    <div class="info-box">
+                        <h4>Relation de Chasles :</h4>
+                        <div class="formula">∫[a,b] f + ∫[b,c] f = ∫[a,c] f</div>
+                    </div>
+                    <div class="info-box">
+                        <h4>Inégalité de la moyenne :</h4>
+                        <div class="formula">Si m ≤ f ≤ M sur [a,b] alors m(b-a) ≤ ∫[a,b] f ≤ M(b-a)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Équations différentielles -->
+            <div id="edl" class="section">
+                <h2>🎯 Équations différentielles</h2>
+                
+                <div class="card">
+                    <h3>Résolution d'équations différentielles linéaires</h3>
+                    <div class="exercise">
+                        <div class="question">Type d'équation : y' + a(x)y = b(x)</div>
+                        
+                        <div class="input-group">
+                            <label>Ordre de l'équation :</label>
+                            <select id="edlOrder" onchange="updateEDLForm()">
+                                <option value="1">Premier ordre: y' + ay = b</option>
+                                <option value="2">Second ordre: y'' + ay' + by = 0</option>
+                            </select>
+                        </div>
+
+                        <div id="edlInputs">
+                            <div class="input-group">
+                                <label>Coefficient a :</label>
+                                <input type="text" id="edlA" value="2">
+                            </div>
+                            <div class="input-group">
+                                <label>Second membre b :</label>
+                                <input type="text" id="edlB" value="0">
+                            </div>
+                            <div class="input-group">
+                                <label>Condition initiale y(0) :</label>
+                                <input type="text" id="edlY0" value="1">
+                            </div>
+                        </div>
+
+                        <button onclick="solveEDL()">Résoudre l'EDL</button>
+                        <button onclick="showEDLMethod()">Voir la méthode</button>
+
+                        <div id="edlResult" class="result"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Méthode de résolution - Premier ordre</h3>
+                    <div class="steps">
+                        <h4>Équation homogène : y' + a(x)y = 0</h4>
+                        <ol>
+                            <li>Séparer les variables : dy/y = -a(x)dx</li>
+                            <li>Intégrer : ln|y| = -∫a(x)dx + C</li>
+                            <li>Solution générale : y = K·e<sup>-∫a(x)dx</sup></li>
+                        </ol>
+                    </div>
+                    <div class="steps">
+                        <h4>Équation avec second membre : y' + a(x)y = b(x)</h4>
+                        <ol>
+                            <li>Trouver la solution générale de l'équation homogène y<sub>h</sub></li>
+                            <li>Trouver une solution particulière y<sub>p</sub> (variation de la constante)</li>
+                            <li>Solution générale : y = y<sub>h</sub> + y<sub>p</sub></li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Développements limités -->
+            <div id="taylor" class="section">
+                <h2>📈 Développements limités et Taylor</h2>
+                
+                <div class="card">
+                    <h3>Calculateur de DL</h3>
+                    <div class="exercise">
+                        <div class="input-group">
+                            <label>Fonction :</label>
+                            <select id="dlFunc">
+                                <option value="exp">e^x</option>
+                                <option value="sin">sin(x)</option>
+                                <option value="cos">cos(x)</option>
+                                <option value="ln1">ln(1+x)</option>
+                                <option value="inv">1/(1-x)</option>
+                                <option value="sqrt">√(1+x)</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Point de développement x₀ :</label>
+                            <input type="text" id="dlX0" value="0">
+                        </div>
+
+                        <div class="input-group">
+                            <label>Ordre n :</label>
+                            <input type="text" id="dlOrder" value="5">
+                        </div>
+
+                        <button onclick="calculateDL()">Calculer le DL</button>
+                        <button onclick="showDLTable()">Table des DL usuels</button>
+
+                        <div id="dlResult" class="result"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Développements limités usuels (au voisinage de 0)</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fonction</th>
+                                <th>DL à l'ordre n</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>e<sup>x</sup></td>
+                                <td>1 + x + x²/2! + x³/3! + ... + x<sup>n</sup>/n! + o(x<sup>n</sup>)</td>
+                            </tr>
+                            <tr>
+                                <td>sin(x)</td>
+                                <td>x - x³/3! + x⁵/5! - ... + o(x<sup>n</sup>)</td>
+                            </tr>
+                            <tr>
+                                <td>cos(x)</td>
+                                <td>1 - x²/2! + x⁴/4! - ... + o(x<sup>n</sup>)</td>
+                            </tr>
+                            <tr>
+                                <td>ln(1+x)</td>
+                                <td>x - x²/2 + x³/3 - x⁴/4 + ... + o(x<sup>n</sup>)</td>
+                            </tr>
+                            <tr>
+                                <td>1/(1-x)</td>
+                                <td>1 + x + x² + x³ + ... + x<sup>n</sup> + o(x<sup>n</sup>)</td>
+                            </tr>
+                            <tr>
+                                <td>(1+x)<sup>α</sup></td>
+                                <td>1 + αx + α(α-1)x²/2! + ... + o(x<sup>n</sup>)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h3>Opérations sur les DL</h3>
+                    <div class="info-box">
+                        <h4>Somme et produit :</h4>
+                        <p>On peut additionner et multiplier les DL terme à terme (en gardant les termes jusqu'à l'ordre voulu)</p>
+                    </div>
+                    <div class="info-box">
+                        <h4>Composition :</h4>
+                        <p>Si g(0) = 0, on peut composer f(g(x)) en remplaçant x par le DL de g dans le DL de f</p>
+                    </div>
+                    <div class="warning-box">
+                        <h4>⚠️ Attention :</h4>
+                        <p>On ne peut pas intégrer ou dériver un DL terme à terme sans précautions (nécessite des conditions de régularité)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Gestion des onglets
+        function showSection(sectionId) {
+            // Masquer toutes les sections
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => section.classList.remove('active'));
+            
+            // Désactiver tous les onglets
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Activer la section et l'onglet sélectionnés
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // SECTION DÉRIVATION
+        function updateDerivForm() {
+            const type = document.getElementById('derivType').value;
+            const inputsDiv = document.getElementById('derivInputs');
+            
+            let html = '';
+            switch(type) {
+                case 'polynomial':
+                    html = `
+                        <div class="input-group">
+                            <label>Coefficient a :</label>
+                            <input type="text" id="derivA" value="1">
+                        </div>
+                        <div class="input-group">
+                            <label>Exposant n :</label>
+                            <input type="text" id="derivN" value="2">
+                        </div>
+                    `;
+                    break;
+                case 'exp':
+                    html = `
+                        <div class="input-group">
+                            <label>Coefficient a (dans e^(ax)) :</label>
+                            <input type="text" id="derivA" value="1">
+                        </div>
+                    `;
+                    break;
+                case 'ln':
+                    html = `
+                        <div class="input-group">
+                            <label>Coefficient a :</label>
+                            <input type="text" id="derivA" value="1">
+                        </div>
+                        <div class="input-group">
+                            <label>Constante b :</label>
+                            <input type="text" id="derivB" value="0">
+                        </div>
+                    `;
+                    break;
+                case 'trig':
+                    html = `
+                        <div class="input-group">
+                            <label>Fonction :</label>
+                            <select id="derivTrigFunc">
+                                <option value="sin">sin(x)</option>
+                                <option value="cos">cos(x)</option>
+                                <option value="tan">tan(x)</option>
+                            </select>
+                        </div>
+                    `;
+                    break;
+            }
+            inputsDiv.innerHTML = html;
+        }
+
+        function calculateDerivative() {
+            const type = document.getElementById('derivType').value;
+            const resultDiv = document.getElementById('derivResult');
+            let result = '';
+            
+            try {
+                switch(type) {
+                    case 'polynomial':
+                        const a = parseFloat(document.getElementById('derivA').value);
+                        const n = parseFloat(document.getElementById('derivN').value);
+                        if (n === 0) {
+                            result = `
+                                <strong>Fonction :</strong> f(x) = ${a}<br>
+                                <strong>Dérivée :</strong> f'(x) = 0<br>
+                                <div class="steps">
+                                    <p>La dérivée d'une constante est toujours 0.</p>
+                                </div>
+                            `;
+                        } else {
+                            const coef = a * n;
+                            const exp = n - 1;
+                            result = `
+                                <strong>Fonction :</strong> f(x) = ${a}x<sup>${n}</sup><br>
+                                <strong>Dérivée :</strong> f'(x) = ${coef}x<sup>${exp}</sup><br>
+                                <div class="steps">
+                                    <p><strong>Méthode :</strong> (ax<sup>n</sup>)' = a·n·x<sup>n-1</sup></p>
+                                    <ol>
+                                        <li>Multiplier par l'exposant : ${a} × ${n} = ${coef}</li>
+                                        <li>Diminuer l'exposant de 1 : ${n} - 1 = ${exp}</li>
+                                    </ol>
+                                </div>
+                            `;
+                        }
+                        break;
+                        
+                    case 'exp':
+                        const aExp = parseFloat(document.getElementById('derivA').value);
+                        result = `
+                            <strong>Fonction :</strong> f(x) = e<sup>${aExp}x</sup><br>
+                            <strong>Dérivée :</strong> f'(x) = ${aExp}e<sup>${aExp}x</sup><br>
+                            <div class="steps">
+                                <p><strong>Méthode :</strong> (e<sup>u</sup>)' = u'·e<sup>u</sup></p>
+                                <p>Ici u = ${aExp}x donc u' = ${aExp}</p>
+                            </div>
+                        `;
+                        break;
+                        
+                    case 'ln':
+                        const aLn = parseFloat(document.getElementById('derivA').value);
+                        const bLn = parseFloat(document.getElementById('derivB').value);
+                        result = `
+                            <strong>Fonction :</strong> f(x) = ln(${aLn}x + ${bLn})<br>
+                            <strong>Dérivée :</strong> f'(x) = ${aLn}/(${aLn}x + ${bLn})<br>
+                            <div class="steps">
+                                <p><strong>Méthode :</strong> (ln(u))' = u'/u</p>
+                                <p>Ici u = ${aLn}x + ${bLn} donc u' = ${aLn}</p>
+                            </div>
+                        `;
+                        break;
+                        
+                    case 'trig':
+                        const trigFunc = document.getElementById('derivTrigFunc').value;
+                        const derivatives = {
+                            'sin': { func: 'sin(x)', deriv: 'cos(x)', expl: 'La dérivée de sin(x) est cos(x)' },
+                            'cos': { func: 'cos(x)', deriv: '-sin(x)', expl: 'La dérivée de cos(x) est -sin(x)' },
+                            'tan': { func: 'tan(x)', deriv: '1 + tan²(x) = 1/cos²(x)', expl: 'La dérivée de tan(x) est 1 + tan²(x)' }
+                        };
+                        const d = derivatives[trigFunc];
+                        result = `
+                            <strong>Fonction :</strong> f(x) = ${d.func}<br>
+                            <strong>Dérivée :</strong> f'(x) = ${d.deriv}<br>
+                            <div class="steps">
+                                <p>${d.expl}</p>
+                            </div>
+                        `;
+                        break;
+                        
+                    default:
+                        result = `
+                            <div class="info-box">
+                                <p>Pour les fonctions composées, produits et quotients, utilisez les formules :</p>
+                                <ul>
+                                    <li><strong>Composée :</strong> (f∘g)'(x) = g'(x)·f'(g(x))</li>
+                                    <li><strong>Produit :</strong> (u·v)' = u'·v + u·v'</li>
+                                    <li><strong>Quotient :</strong> (u/v)' = (u'·v - u·v')/v²</li>
+                                </ul>
+                            </div>
+                        `;
+                }
+                
+                resultDiv.innerHTML = result;
+                resultDiv.className = 'result show info';
+                
+            } catch(error) {
+                resultDiv.innerHTML = '❌ Erreur dans les paramètres saisis.';
+                resultDiv.className = 'result show error';
+            }
+        }
+
+        function showDerivRules() {
+            const resultDiv = document.getElementById('derivResult');
+            resultDiv.innerHTML = `
+                <h4>📚 Règles fondamentales de dérivation</h4>
+                <div class="formula">
+                    <strong>Linéarité :</strong> (αf + βg)' = αf' + βg'
+                </div>
+                <div class="formula">
+                    <strong>Produit (Leibniz) :</strong> (uv)' = u'v + uv'
+                </div>
+                <div class="formula">
+                    <strong>Quotient :</strong> (u/v)' = (u'v - uv')/v²
+                </div>
+                <div class="formula">
+                    <strong>Composée :</strong> (f∘g)'(x) = g'(x) × f'(g(x))
+                </div>
+            `;
+            resultDiv.className = 'result show info';
+        }
+
+        // SECTION PRIMITIVES
+        function updatePrimForm() {
+            const type = document.getElementById('primType').value;
+            const inputsDiv = document.getElementById('primInputs');
+            
+            let html = '';
+            switch(type) {
+                case 'polynomial':
+                    html = `
+                        <div class="input-group">
+                            <label>Exposant n (n ≠ -1) :</label>
+                            <input type="text" id="primN" value="2">
+                        </div>
+                    `;
+                    break;
+                case 'exp':
+                    html = `
+                        <div class="input-group">
+                            <label>Coefficient a (dans e^(ax)) :</label>
+                            <input type="text" id="primA" value="1">
+                        </div>
+                    `;
+                    break;
+                case 'trig':
+                    html = `
+                        <div class="input-group">
+                            <label>Fonction :</label>
+                            <select id="primTrigFunc">
+                                <option value="sin">sin(x)</option>
+                                <option value="cos">cos(x)</option>
+                                <option value="tan">tan(x)</option>
+                            </select>
+                        </div>
+                    `;
+                    break;
+            }
+            inputsDiv.innerHTML = html;
+        }
+
+        function calculatePrimitive() {
+            const type = document.getElementById('primType').value;
+            const resultDiv = document.getElementById('primResult');
+            let result = '';
+            
+            try {
+                switch(type) {
+                    case 'polynomial':
+                        const n = parseFloat(document.getElementById('primN').value);
+                        if (n === -1) {
+                            result = `
+                                <strong>Fonction :</strong> f(x) = 1/x<br>
+                                <strong>Primitive :</strong> F(x) = ln|x| + C<br>
+                                <div class="warning-box">
+                                    ⚠️ Cas particulier : la primitive de 1/x est ln|x|, pas x<sup>0</sup>/0
+                                </div>
+                            `;
+                        } else {
+                            const newExp = n + 1;
+                            const coef = 1 / newExp;
+                            result = `
+                                <strong>Fonction :</strong> f(x) = x<sup>${n}</sup><br>
+                                <strong>Primitive :</strong> F(x) = ${coef.toFixed(4)}x<sup>${newExp}</sup> + C<br>
+                                <strong>Soit :</strong> F(x) = x<sup>${newExp}</sup>/${newExp} + C<br>
+                                <div class="steps">
+                                    <p><strong>Méthode :</strong> ∫x<sup>n</sup>dx = x<sup>n+1</sup>/(n+1) + C (si n ≠ -1)</p>
+                                    <ol>
+                                        <li>Augmenter l'exposant de 1 : ${n} + 1 = ${newExp}</li>
+                                        <li>Diviser par le nouvel exposant : 1/${newExp}</li>
+                                    </ol>
+                                </div>
+                            `;
+                        }
+                        break;
+                        
+                    case 'exp':
+                        const a = parseFloat(document.getElementById('primA').value);
+                        const coefExp = 1/a;
+                        result = `
+                            <strong>Fonction :</strong> f(x) = e<sup>${a}x</sup><br>
+                            <strong>Primitive :</strong> F(x) = ${coefExp.toFixed(4)}e<sup>${a}x</sup> + C<br>
+                            <strong>Soit :</strong> F(x) = (1/${a})e<sup>${a}x</sup> + C<br>
+                            <div class="steps">
+                                <p><strong>Méthode :</strong> ∫e<sup>ax</sup>dx = (1/a)e<sup>ax</sup> + C</p>
+                            </div>
+                        `;
+                        break;
+                        
+                    case 'inv':
+                        result = `
+                            <strong>Fonction :</strong> f(x) = 1/x<br>
+                            <strong>Primitive :</strong> F(x) = ln|x| + C<br>
+                            <div class="info-box">
+                                <p>Sur ]0,+∞[ : F(x) = ln(x) + C</p>
+                                <p>Sur ]-∞,0[ : F(x) = ln(-x) + C</p>
+                                <p>La fonction 1/x n'admet pas de primitive sur ℝ* (ensemble non connexe)</p>
+                            </div>
+                        `;
+                        break;
+                        
+                    case 'trig':
+                        const trigFunc = document.getElementById('primTrigFunc').value;
+                        const primitives = {
+                            'sin': { func: 'sin(x)', prim: '-cos(x) + C' },
+                            'cos': { func: 'cos(x)', prim: 'sin(x) + C' },
+                            'tan': { func: 'tan(x)', prim: '-ln|cos(x)| + C' }
+                        };
+                        const p = primitives[trigFunc];
+                        result = `
+                            <strong>Fonction :</strong> f(x) = ${p.func}<br>
+                            <strong>Primitive :</strong> F(x) = ${p.prim}<br>
+                        `;
+                        break;
+                        
+                    case 'rational':
+                        result = `
+                            <div class="info-box">
+                                <h4>Primitives de fractions rationnelles</h4>
+                                <p>Méthode : Décomposition en éléments simples</p>
+                                <ol>
+                                    <li>Factoriser le dénominateur</li>
+                                    <li>Décomposer en éléments simples</li>
+                                    <li>Primitiver terme à terme</li>
+                                </ol>
+                                <p><strong>Éléments simples :</strong></p>
+                                <ul>
+                                    <li>∫ 1/(x-a) dx = ln|x-a| + C</li>
+                                    <li>∫ 1/(x-a)ⁿ dx = -1/((n-1)(x-a)ⁿ⁻¹) + C (n≥2)</li>
+                                </ul>
+                            </div>
+                        `;
+                        break;
+                }
+                
+                resultDiv.innerHTML = result;
+                resultDiv.className = 'result show info';
+                
+            } catch(error) {
+                resultDiv.innerHTML = '❌ Erreur dans les paramètres saisis.';
+                resultDiv.className = 'result show error';
+            }
+        }
+
+        function showPrimTable() {
+            const resultDiv = document.getElementById('primResult');
+            resultDiv.innerHTML = `
+                <h4>📋 Table des primitives usuelles</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>f(x)</th>
+                            <th>F(x) (une primitive)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>x<sup>n</sup> (n≠-1)</td><td>x<sup>n+1</sup>/(n+1) + C</td></tr>
+                        <tr><td>1/x</td><td>ln|x| + C</td></tr>
+                        <tr><td>e<sup>x</sup></td><td>e<sup>x</sup> + C</td></tr>
+                        <tr><td>sin(x)</td><td>-cos(x) + C</td></tr>
+                        <tr><td>cos(x)</td><td>sin(x) + C</td></tr>
+                        <tr><td>1/cos²(x)</td><td>tan(x) + C</td></tr>
+                        <tr><td>1/√(1-x²)</td><td>arcsin(x) + C</td></tr>
+                        <tr><td>1/(1+x²)</td><td>arctan(x) + C</td></tr>
+                    </tbody>
+                </table>
+            `;
+            resultDiv.className = 'result show info';
+        }
+
+        function showMethod(method) {
+            const explanationDiv = document.getElementById('methodExplanation');
+            explanationDiv.style.display = 'block';
+            
+            const methods = {
+                'substitution': `
+                    <h4>🔄 Méthode du changement de variable</h4>
+                    <p><strong>Principe :</strong> Substitution u = g(x)</p>
+                    <div class="steps">
+                        <ol>
+                            <li>Choisir u = g(x) tel que g'(x) apparaisse dans l'intégrande</li>
+                            <li>Calculer du = g'(x)dx</li>
+                            <li>Remplacer dans l'intégrale : ∫f(g(x))g'(x)dx = ∫f(u)du</li>
+                            <li>Primitiver par rapport à u</li>
+                            <li>Revenir à la variable x</li>
+                        </ol>
+                    </div>
+                    <p><strong>Exemple :</strong> ∫2x·e<sup>x²</sup>dx</p>
+                    <p>Poser u = x², alors du = 2x dx</p>
+                    <p>D'où ∫2x·e<sup>x²</sup>dx = ∫e<sup>u</sup>du = e<sup>u</sup> + C = e<sup>x²</sup> + C</p>
+                `,
+                'parties': `
+                    <h4>✖️ Intégration par parties</h4>
+                    <p><strong>Formule :</strong> ∫u(x)v'(x)dx = u(x)v(x) - ∫u'(x)v(x)dx</p>
+                    <div class="steps">
+                        <ol>
+                            <li>Identifier u et v' dans l'intégrande</li>
+                            <li>Calculer u' et v (primitive de v')</li>
+                            <li>Appliquer la formule</li>
+                            <li>Calculer la nouvelle intégrale ∫u'v</li>
+                        </ol>
+                    </div>
+                    <p><strong>Astuce :</strong> Choisir u tel que u' soit plus simple que u</p>
+                    <p><strong>Exemple :</strong> ∫x·e<sup>x</sup>dx</p>
+                    <p>u = x, v' = e<sup>x</sup> donc u' = 1, v = e<sup>x</sup></p>
+                    <p>∫x·e<sup>x</sup>dx = x·e<sup>x</sup> - ∫e<sup>x</sup>dx = x·e<sup>x</sup> - e<sup>x</sup> + C</p>
+                `,
+                'decomposition': `
+                    <h4>➗ Décomposition en éléments simples</h4>
+                    <p><strong>Pour les fractions rationnelles P(x)/Q(x)</strong></p>
+                    <div class="steps">
+                        <ol>
+                            <li>Vérifier que deg(P) < deg(Q), sinon effectuer la division euclidienne</li>
+                            <li>Factoriser Q(x) en produit de facteurs irréductibles</li>
+                            <li>Décomposer en éléments simples :
+                                <ul>
+                                    <li>A/(x-a) pour les racines simples</li>
+                                    <li>A/(x-a) + B/(x-a)² pour les racines doubles</li>
+                                    <li>(Ax+B)/(x²+bx+c) pour les facteurs du second degré</li>
+                                </ul>
+                            </li>
+                            <li>Déterminer les coefficients A, B, ... par identification</li>
+                            <li>Primitiver chaque élément simple</li>
+                        </ol>
+                    </div>
+                `
+            };
+            
+            explanationDiv.innerHTML = methods[method];
+            
+            // Mettre en surbrillance la carte sélectionnée
+            document.querySelectorAll('.method-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+        }
+
+        // SECTION INTÉGRATION
+        function calculateIntegral() {
+            const func = document.getElementById('integralFunc').value;
+            const a = parseFloat(document.getElementById('integralA').value);
+            const b = parseFloat(document.getElementById('integralB').value);
+            const resultDiv = document.getElementById('integralResult');
+            
+            if (isNaN(a) || isNaN(b)) {
+                resultDiv.innerHTML = '❌ Veuillez entrer des bornes valides.';
+                resultDiv.className = 'result show error';
+                return;
+            }
+            
+            let primitive, valueA, valueB, result;
+            let funcText, primText;
+            
+            switch(func) {
+                case 'x2':
+                    funcText = 'x²';
+                    primText = 'x³/3';
+                    valueA = Math.pow(a, 3) / 3;
+                    valueB = Math.pow(b, 3) / 3;
+                    break;
+                case 'x3':
+                    funcText = 'x³';
+                    primText = 'x⁴/4';
+                    valueA = Math.pow(a, 4) / 4;
+                    valueB = Math.pow(b, 4) / 4;
+                    break;
+                case 'exp':
+                    funcText = 'e^x';
+                    primText = 'e^x';
+                    valueA = Math.exp(a);
+                    valueB = Math.exp(b);
+                    break;
+                case 'sin':
+                    funcText = 'sin(x)';
+                    primText = '-cos(x)';
+                    valueA = -Math.cos(a);
+                    valueB = -Math.cos(b);
+                    break;
+                case 'cos':
+                    funcText = 'cos(x)';
+                    primText = 'sin(x)';
+                    valueA = Math.sin(a);
+                    valueB = Math.sin(b);
+                    break;
+                case 'inv':
+                    if (a <= 0 || b <= 0) {
+                        resultDiv.innerHTML = '❌ Pour ln(x), les bornes doivent être strictement positives.';
+                        resultDiv.className = 'result show error';
+                        return;
+                    }
+                    funcText = '1/x';
+                    primText = 'ln(x)';
+                    valueA = Math.log(a);
+                    valueB = Math.log(b);
+                    break;
+            }
+            
+            result = valueB - valueA;
+            
+            resultDiv.innerHTML = `
+                <h4>Calcul de ∫<sub>${a}</sub><sup>${b}</sup> ${funcText} dx</h4>
+                <div class="steps">
+                    <p><strong>1. Primitive :</strong> F(x) = ${primText}</p>
+                    <p><strong>2. Évaluation aux bornes :</strong></p>
+                    <p>F(${b}) = ${valueB.toFixed(6)}</p>
+                    <p>F(${a}) = ${valueA.toFixed(6)}</p>
+                    <p><strong>3. Résultat :</strong></p>
+                    <div class="formula">
+                        ∫<sub>${a}</sub><sup>${b}</sup> ${funcText} dx = F(${b}) - F(${a}) = ${result.toFixed(6)}
+                    </div>
+                </div>
+            `;
+            resultDiv.className = 'result show success';
+        }
+
+        function visualizeIntegral() {
+            const graphDiv = document.getElementById('integralGraph');
+            graphDiv.style.display = 'block';
+            
+            const canvas = document.getElementById('integralCanvas');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            // Effacer le canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            const func = document.getElementById('integralFunc').value;
+            const a = parseFloat(document.getElementById('integralA').value);
+            const b = parseFloat(document.getElementById('integralB').value);
+            
+            // Définir la fonction
+            let f;
+            switch(func) {
+                case 'x2': f = x => x * x; break;
+                case 'x3': f = x => x * x * x; break;
+                case 'exp': f = x => Math.exp(x); break;
+                case 'sin': f = x => Math.sin(x); break;
+                case 'cos': f = x => Math.cos(x); break;
+                case 'inv': f = x => x > 0 ? 1/x : 0; break;
+            }
+            
+            // Échelle et décalage
+            const padding = 50;
+            const xMin = Math.min(a, 0) - 1;
+            const xMax = Math.max(b, 1) + 1;
+            const xRange = xMax - xMin;
+            
+            // Calculer yMin et yMax
+            let yMin = 0, yMax = 1;
+            for (let x = xMin; x <= xMax; x += xRange / 100) {
+                const y = f(x);
+                if (isFinite(y)) {
+                    yMin = Math.min(yMin, y);
+                    yMax = Math.max(yMax, y);
+                }
+            }
+            const yRange = yMax - yMin;
+            yMin -= yRange * 0.1;
+            yMax += yRange * 0.1;
+            
+            const scaleX = (width - 2 * padding) / xRange;
+            const scaleY = (height - 2 * padding) / (yMax - yMin);
+            
+            const toCanvasX = x => padding + (x - xMin) * scaleX;
+            const toCanvasY = y => height - padding - (y - yMin) * scaleY;
+            
+            // Axes
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            
+            // Axe X
+            ctx.beginPath();
+            ctx.moveTo(padding, toCanvasY(0));
+            ctx.lineTo(width - padding, toCanvasY(0));
+            ctx.stroke();
+            
+            // Axe Y
+            ctx.beginPath();
+            ctx.moveTo(toCanvasX(0), padding);
+            ctx.lineTo(toCanvasX(0), height - padding);
+            ctx.stroke();
+            
+            // Zone sous la courbe (intégrale)
+            ctx.fillStyle = 'rgba(102, 126, 234, 0.3)';
+            ctx.beginPath();
+            ctx.moveTo(toCanvasX(a), toCanvasY(0));
+            
+            for (let x = a; x <= b; x += (b - a) / 100) {
+                const y = f(x);
+                ctx.lineTo(toCanvasX(x), toCanvasY(y));
+            }
+            ctx.lineTo(toCanvasX(b), toCanvasY(f(b)));
+            ctx.lineTo(toCanvasX(b), toCanvasY(0));
+            ctx.closePath();
+            ctx.fill();
+            
+            // Courbe
+            ctx.strokeStyle = '#667eea';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            
+            let firstPoint = true;
+            for (let x = xMin; x <= xMax; x += xRange / 200) {
+                const y = f(x);
+                if (isFinite(y)) {
+                    if (firstPoint) {
+                        ctx.moveTo(toCanvasX(x), toCanvasY(y));
+                        firstPoint = false;
+                    } else {
+                        ctx.lineTo(toCanvasX(x), toCanvasY(y));
+                    }
+                }
+            }
+            ctx.stroke();
+            
+            // Bornes
+            ctx.fillStyle = '#dc3545';
+            ctx.fillRect(toCanvasX(a) - 3, toCanvasY(0) - 3, 6, 6);
+            ctx.fillRect(toCanvasX(b) - 3, toCanvasY(0) - 3, 6, 6);
+            
+            // Labels
+            ctx.fillStyle = '#000';
+            ctx.font = '14px Arial';
+            ctx.fillText('a = ' + a, toCanvasX(a) - 10, toCanvasY(0) + 20);
+            ctx.fillText('b = ' + b, toCanvasX(b) - 10, toCanvasY(0) + 20);
+        }
+
+        // SECTION ÉQUATIONS DIFFÉRENTIELLES
+        function updateEDLForm() {
+            const order = document.getElementById('edlOrder').value;
+            const inputsDiv = document.getElementById('edlInputs');
+            
+            if (order === '1') {
+                inputsDiv.innerHTML = `
+                    <div class="input-group">
+                        <label>Coefficient a (dans y' + ay = b) :</label>
+                        <input type="text" id="edlA" value="2">
+                    </div>
+                    <div class="input-group">
+                        <label>Second membre b :</label>
+                        <input type="text" id="edlB" value="0">
+                    </div>
+                    <div class="input-group">
+                        <label>Condition initiale y(0) :</label>
+                        <input type="text" id="edlY0" value="1">
+                    </div>
+                `;
+            } else {
+                inputsDiv.innerHTML = `
+                    <div class="input-group">
+                        <label>Coefficient a (dans y'' + ay' + by = 0) :</label>
+                        <input type="text" id="edlA" value="3">
+                    </div>
+                    <div class="input-group">
+                        <label>Coefficient b :</label>
+                        <input type="text" id="edlB" value="2">
+                    </div>
+                    <div class="input-group">
+                        <label>y(0) :</label>
+                        <input type="text" id="edlY0" value="1">
+                    </div>
+                    <div class="input-group">
+                        <label>y'(0) :</label>
+                        <input type="text" id="edlY1" value="0">
+                    </div>
+                `;
+            }
+        }
+
+        function solveEDL() {
+            const order = document.getElementById('edlOrder').value;
+            const resultDiv = document.getElementById('edlResult');
+            
+            try {
+                if (order === '1') {
+                    const a = parseFloat(document.getElementById('edlA').value);
+                    const b = parseFloat(document.getElementById('edlB').value);
+                    const y0 = parseFloat(document.getElementById('edlY0').value);
+                    
+                    if (b === 0) {
+                        // Équation homogène
+                        const K = y0;
+                        resultDiv.innerHTML = `
+                            <h4>Résolution de y' + ${a}y = 0</h4>
+                            <div class="steps">
+                                <p><strong>1. Solution générale de l'équation homogène :</strong></p>
+                                <p>y(x) = K·e<sup>-${a}x</sup></p>
+                                
+                                <p><strong>2. Condition initiale y(0) = ${y0} :</strong></p>
+                                <p>K = ${K}</p>
+                                
+                                <p><strong>3. Solution particulière :</strong></p>
+                                <div class="formula">
+                                    y(x) = ${K}·e<sup>-${a}x</sup>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        // Avec second membre constant
+                        const yp = b / a;
+                        const K = y0 - yp;
+                        resultDiv.innerHTML = `
+                            <h4>Résolution de y' + ${a}y = ${b}</h4>
+                            <div class="steps">
+                                <p><strong>1. Solution générale homogène :</strong></p>
+                                <p>y<sub>h</sub>(x) = K·e<sup>-${a}x</sup></p>
+                                
+                                <p><strong>2. Solution particulière (constante) :</strong></p>
+                                <p>On cherche y<sub>p</sub> = cte, donc y'<sub>p</sub> = 0</p>
+                                <p>${a}y<sub>p</sub> = ${b} ⇒ y<sub>p</sub> = ${yp.toFixed(4)}</p>
+                                
+                                <p><strong>3. Solution générale :</strong></p>
+                                <p>y(x) = K·e<sup>-${a}x</sup> + ${yp.toFixed(4)}</p>
+                                
+                                <p><strong>4. Condition initiale y(0) = ${y0} :</strong></p>
+                                <p>K + ${yp.toFixed(4)} = ${y0} ⇒ K = ${K.toFixed(4)}</p>
+                                
+                                <p><strong>5. Solution particulière :</strong></p>
+                                <div class="formula">
+                                    y(x) = ${K.toFixed(4)}·e<sup>-${a}x</sup> + ${yp.toFixed(4)}
+                                </div>
+                            </div>
+                        `;
+                    }
+                    resultDiv.className = 'result show success';
+                } else {
+                    // Second ordre
+                    const a = parseFloat(document.getElementById('edlA').value);
+                    const b = parseFloat(document.getElementById('edlB').value);
+                    
+                    // Équation caractéristique : r² + ar + b = 0
+                    const delta = a * a - 4 * b;
+                    
+                    let solution = `
+                        <h4>Résolution de y'' + ${a}y' + ${b}y = 0</h4>
+                        <div class="steps">
+                            <p><strong>1. Équation caractéristique :</strong></p>
+                            <p>r² + ${a}r + ${b} = 0</p>
+                            <p>Discriminant Δ = ${delta.toFixed(4)}</p>
+                    `;
+                    
+                    if (delta > 0) {
+                        const r1 = (-a + Math.sqrt(delta)) / 2;
+                        const r2 = (-a - Math.sqrt(delta)) / 2;
+                        solution += `
+                            <p><strong>2. Δ > 0 : deux racines réelles distinctes</strong></p>
+                            <p>r₁ = ${r1.toFixed(4)}</p>
+                            <p>r₂ = ${r2.toFixed(4)}</p>
+                            
+                            <p><strong>3. Solution générale :</strong></p>
+                            <div class="formula">
+                                y(x) = C₁·e<sup>${r1.toFixed(4)}x</sup> + C₂·e<sup>${r2.toFixed(4)}x</sup>
+                            </div>
+                        `;
+                    } else if (delta === 0) {
+                        const r = -a / 2;
+                        solution += `
+                            <p><strong>2. Δ = 0 : racine double</strong></p>
+                            <p>r = ${r.toFixed(4)}</p>
+                            
+                            <p><strong>3. Solution générale :</strong></p>
+                            <div class="formula">
+                                y(x) = (C₁ + C₂·x)·e<sup>${r.toFixed(4)}x</sup>
+                            </div>
+                        `;
+                    } else {
+                        const alpha = -a / 2;
+                        const beta = Math.sqrt(-delta) / 2;
+                        solution += `
+                            <p><strong>2. Δ < 0 : racines complexes conjuguées</strong></p>
+                            <p>r = ${alpha.toFixed(4)} ± ${beta.toFixed(4)}i</p>
+                            
+                            <p><strong>3. Solution générale :</strong></p>
+                            <div class="formula">
+                                y(x) = e<sup>${alpha.toFixed(4)}x</sup>(C₁·cos(${beta.toFixed(4)}x) + C₂·sin(${beta.toFixed(4)}x))
+                            </div>
+                        `;
+                    }
+                    
+                    solution += `
+                        </div>
+                        <p class="info-box">Les constantes C₁ et C₂ sont déterminées par les conditions initiales.</p>
+                    `;
+                    
+                    resultDiv.innerHTML = solution;
+                    resultDiv.className = 'result show success';
+                }
+            } catch(error) {
+                resultDiv.innerHTML = '❌ Erreur dans les paramètres saisis.';
+                resultDiv.className = 'result show error';
+            }
+        }
+
+        function showEDLMethod() {
+            const order = document.getElementById('edlOrder').value;
+            const resultDiv = document.getElementById('edlResult');
+            
+            if (order === '1') {
+                resultDiv.innerHTML = `
+                    <h4>Méthode générale - EDL du 1er ordre</h4>
+                    <div class="steps">
+                        <p><strong>Équation : y' + a(x)y = b(x)</strong></p>
+                        
+                        <h5>Étape 1 : Résoudre l'équation homogène</h5>
+                        <p>y' + a(x)y = 0</p>
+                        <p>Séparation des variables : dy/y = -a(x)dx</p>
+                        <p>Intégration : ln|y| = -∫a(x)dx</p>
+                        <p>Solution : y<sub>h</sub> = K·e<sup>-∫a(x)dx</sup></p>
+                        
+                        <h5>Étape 2 : Trouver une solution particulière</h5>
+                        <p>Méthode de variation de la constante :</p>
+                        <p>Chercher y<sub>p</sub> = K(x)·e<sup>-∫a(x)dx</sup></p>
+                        <p>En substituant, on trouve K'(x) = b(x)·e<sup>∫a(x)dx</sup></p>
+                        
+                        <h5>Étape 3 : Solution générale</h5>
+                        <p>y = y<sub>h</sub> + y<sub>p</sub></p>
+                        
+                        <h5>Étape 4 : Appliquer la condition initiale</h5>
+                        <p>Utiliser y(x₀) = y₀ pour déterminer la constante</p>
+                    </div>
+                `;
+            } else {
+                resultDiv.innerHTML = `
+                    <h4>Méthode générale - EDL du 2nd ordre à coefficients constants</h4>
+                    <div class="steps">
+                        <p><strong>Équation : y'' + ay' + by = 0</strong></p>
+                        
+                        <h5>Étape 1 : Équation caractéristique</h5>
+                        <p>r² + ar + b = 0</p>
+                        
+                        <h5>Étape 2 : Résolution selon le discriminant</h5>
+                        <p><strong>Si Δ > 0</strong> (deux racines réelles r₁ et r₂) :</p>
+                        <p>y = C₁e<sup>r₁x</sup> + C₂e<sup>r₂x</sup></p>
+                        
+                        <p><strong>Si Δ = 0</strong> (racine double r) :</p>
+                        <p>y = (C₁ + C₂x)e<sup>rx</sup></p>
+                        
+                        <p><strong>Si Δ < 0</strong> (racines complexes α ± iβ) :</p>
+                        <p>y = e<sup>αx</sup>(C₁cos(βx) + C₂sin(βx))</p>
+                        
+                        <h5>Étape 3 : Conditions initiales</h5>
+                        <p>Utiliser y(0) = y₀ et y'(0) = y₁ pour déterminer C₁ et C₂</p>
+                    </div>
+                `;
+            }
+            resultDiv.className = 'result show info';
+        }
+
+        // SECTION DÉVELOPPEMENTS LIMITÉS
+        function calculateDL() {
+            const func = document.getElementById('dlFunc').value;
+            const x0 = parseFloat(document.getElementById('dlX0').value);
+            const order = parseInt(document.getElementById('dlOrder').value);
+            const resultDiv = document.getElementById('dlResult');
+            
+            if (x0 !== 0) {
+                resultDiv.innerHTML = `
+                    <div class="warning-box">
+                        ⚠️ Cette application calcule uniquement les DL au voisinage de 0.
+                        Pour un développement en x₀ ≠ 0, effectuer le changement de variable h = x - x₀.
+                    </div>
+                `;
+                resultDiv.className = 'result show info';
+                return;
+            }
+            
+            let dl = '';
+            let funcName = '';
+            
+            switch(func) {
+                case 'exp':
+                    funcName = 'e^x';
+                    dl = '1';
+                    for (let n = 1; n <= order; n++) {
+                        const coef = 1 / factorial(n);
+                        dl += ` + ${coef.toFixed(6)}x^${n}`;
+                    }
+                    dl += ' + o(x^' + order + ')';
+                    break;
+                    
+                case 'sin':
+                    funcName = 'sin(x)';
+                    dl = '';
+                    for (let n = 0; n <= order; n++) {
+                        const k = 2 * n + 1;
+                        if (k <= order) {
+                            const coef = (n % 2 === 0 ? 1 : -1) / factorial(k);
+                            dl += (dl ? ' + ' : '') + `${coef.toFixed(6)}x^${k}`;
+                        }
+                    }
+                    dl += ' + o(x^' + order + ')';
+                    break;
+                    
+                case 'cos':
+                    funcName = 'cos(x)';
+                    dl = '1';
+                    for (let n = 1; n <= order / 2; n++) {
+                        const k = 2 * n;
+                        const coef = (n % 2 === 0 ? 1 : -1) / factorial(k);
+                        dl += ` + ${coef.toFixed(6)}x^${k}`;
+                    }
+                    dl += ' + o(x^' + order + ')';
+                    break;
+                    
+                case 'ln1':
+                    funcName = 'ln(1+x)';
+                    dl = '';
+                    for (let n = 1; n <= order; n++) {
+                        const coef = ((n - 1) % 2 === 0 ? 1 : -1) / n;
+                        dl += (dl ? ' + ' : '') + `${coef.toFixed(6)}x^${n}`;
+                    }
+                    dl += ' + o(x^' + order + ')';
+                    break;
+                    
+                case 'inv':
+                    funcName = '1/(1-x)';
+                    dl = '';
+                    for (let n = 0; n <= order; n++) {
+                        dl += (dl ? ' + ' : '') + `x^${n}`;
+                    }
+                    dl += ' + o(x^' + order + ')';
+                    break;
+                    
+                case 'sqrt':
+                    funcName = '√(1+x)';
+                    dl = '1';
+                    for (let n = 1; n <= order; n++) {
+                        let coef = 1;
+                        for (let k = 0; k < n; k++) {
+                            coef *= (0.5 - k) / (k + 1);
+                        }
+                        dl += ` + ${coef.toFixed(6)}x^${n}`;
+                    }
+                    dl += ' + o(x^' + order + ')';
+                    break;
+            }
+            
+            resultDiv.innerHTML = `
+                <h4>Développement limité de ${funcName} à l'ordre ${order}</h4>
+                <div class="formula">
+                    ${funcName} = ${dl}
+                </div>
+                <div class="info-box">
+                    <p><strong>Notation :</strong> o(x<sup>${order}</sup>) représente un terme négligeable devant x<sup>${order}</sup> quand x → 0</p>
+                </div>
+            `;
+            resultDiv.className = 'result show success';
+        }
+
+        function factorial(n) {
+            if (n <= 1) return 1;
+            let result = 1;
+            for (let i = 2; i <= n; i++) {
+                result *= i;
+            }
+            return result;
+        }
+
+        function showDLTable() {
+            const resultDiv = document.getElementById('dlResult');
+            resultDiv.innerHTML = `
+                <h4>📚 Développements limités usuels (au voisinage de 0)</h4>
+                <div class="formula">
+                    <strong>e<sup>x</sup></strong> = 1 + x + x²/2! + x³/3! + ... + x<sup>n</sup>/n! + o(x<sup>n</sup>)
+                </div>
+                <div class="formula">
+                    <strong>sin(x)</strong> = x - x³/3! + x⁵/5! - x⁷/7! + ... + o(x<sup>n</sup>)
+                </div>
+                <div class="formula">
+                    <strong>cos(x)</strong> = 1 - x²/2! + x⁴/4! - x⁶/6! + ... + o(x<sup>n</sup>)
+                </div>
+                <div class="formula">
+                    <strong>ln(1+x)</strong> = x - x²/2 + x³/3 - x⁴/4 + ... + o(x<sup>n</sup>)
+                </div>
+                <div class="formula">
+                    <strong>1/(1-x)</strong> = 1 + x + x² + x³ + ... + x<sup>n</sup> + o(x<sup>n</sup>)
+                </div>
+                <div class="formula">
+                    <strong>(1+x)<sup>α</sup></strong> = 1 + αx + α(α-1)x²/2! + α(α-1)(α-2)x³/3! + ... + o(x<sup>n</sup>)
+                </div>
+                <div class="formula">
+                    <strong>tan(x)</strong> = x + x³/3 + 2x⁵/15 + ... + o(x<sup>n</sup>)
+                </div>
+                <div class="formula">
+                    <strong>arctan(x)</strong> = x - x³/3 + x⁵/5 - x⁷/7 + ... + o(x<sup>n</sup>)
+                </div>
+            `;
+            resultDiv.className = 'result show info';
+        }
+
+        // Initialisation
+        updateDerivForm();
+        updatePrimForm();
+        updateEDLForm();
+    </script>
+</body>
+</html>

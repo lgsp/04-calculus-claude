@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calcul Différentiel & Intégral — CPGE</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Fira+Code:wght@300;400;500&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:    #0d1208;
+  --bg2:   #121a0d;
+  --bg3:   #182112;
+  --bg4:   #1f2c17;
+  --bg5:   #263520;
+  --green: #5aab3a;
+  --g2:    #84cc5c;
+  --g3:    #b6e89a;
+  --g4:    #d6f5c4;
+  --sage:  #3d7a2c;
+  --amber: #e8a020;
+  --rose:  #e05a6a;
+  --sky:   #4a9abb;
+  --text:  #e4eedd;
+  --mut:   #5a7048;
+  --mut2:  #3a4a2a;
+  --bord:  rgba(90,171,58,0.13);
+  --bord2: rgba(90,171,58,0.28);
+  --r:     5px;
+  --fd: 'Libre Baskerville',Georgia,serif;
+  --fb: 'Outfit',sans-serif;
+  --fm: 'Fira Code',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--fb);background:var(--bg);color:var(--text);font-size:15px;line-height:1.7;min-height:100vh;overflow-x:hidden}
+
+/* BG PATTERN */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    radial-gradient(ellipse 60% 40% at 80% 20%, rgba(90,171,58,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 60% at 10% 80%, rgba(58,122,44,0.05) 0%, transparent 50%);
+}
+/* faint curve decoration */
+body::after{
+  content:'';position:fixed;top:0;right:-200px;width:700px;height:700px;pointer-events:none;z-index:0;
+  border:1px solid rgba(90,171,58,0.05);border-radius:50%;
+}
+
+/* ─── HEADER ─────────────────────────────── */
+header{position:relative;z-index:1;background:linear-gradient(180deg,var(--bg2) 0%,rgba(18,26,13,0) 100%);border-bottom:1px solid var(--bord2);padding:3rem 0 0}
+.head-inner{max-width:980px;margin:0 auto;padding:0 2rem}
+.badge{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--bord2);border-radius:3px;padding:.22rem .85rem;font-family:var(--fm);font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--g2);background:rgba(90,171,58,.05);margin-bottom:1rem}
+.badge::before{content:'∫';font-size:15px;color:var(--green)}
+header h1{font-family:var(--fd);font-size:clamp(1.9rem,4.5vw,3.4rem);font-weight:400;line-height:1.08;color:var(--text);margin-bottom:.5rem;letter-spacing:-.02em}
+header h1 em{color:var(--g2);font-style:italic}
+header h1 .df{color:var(--amber);font-style:italic}
+.sub{font-size:13px;color:var(--mut);margin-bottom:2rem}
+nav{display:flex;flex-wrap:wrap;border-top:1px solid var(--bord)}
+nav button{background:none;border:none;border-bottom:2px solid transparent;color:var(--mut);font-family:var(--fb);font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:.85rem 1.1rem;cursor:pointer;transition:all .2s}
+nav button:hover{color:var(--text)}
+nav button.on{color:var(--g2);border-bottom-color:var(--green)}
+.tn{font-family:var(--fm);font-size:9px;color:var(--amber);margin-right:5px}
+
+/* ─── MAIN ───────────────────────────────── */
+main{max-width:980px;margin:0 auto;padding:3rem 2rem 8rem;position:relative;z-index:1}
+.section{display:none}
+.section.on{display:block}
+
+/* ─── SEC HEADER ─────────────────────────── */
+.sh{display:flex;align-items:flex-start;gap:1.5rem;margin-bottom:3rem;padding-bottom:2rem;border-bottom:1px solid var(--bord)}
+.sn{font-family:var(--fd);font-size:5rem;line-height:1;color:rgba(90,171,58,.07);flex-shrink:0;font-weight:700;letter-spacing:-.03em}
+.sh h2{font-family:var(--fd);font-size:2rem;font-weight:400;color:var(--text);margin-bottom:.35rem;letter-spacing:-.015em}
+.sh p{font-size:13px;color:var(--mut);max-width:520px}
+
+/* ─── BLOCS ──────────────────────────────── */
+.bloc{margin-bottom:3rem;animation:fadeUp .38s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+.bt{font-family:var(--fm);font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:var(--green);margin-bottom:1rem;display:flex;align-items:center;gap:.6rem}
+.bt::after{content:'';flex:1;height:1px;background:var(--bord)}
+
+/* ─── CARDS ──────────────────────────────── */
+.card{border:1px solid var(--bord);border-radius:var(--r);padding:1.2rem 1.4rem;background:var(--bg2);margin-bottom:1rem}
+.card.cg{border-left:2px solid var(--green)}
+.card.ca{border-left:2px solid var(--amber)}
+.card.cr{border-left:2px solid var(--rose)}
+.card.cs{border-left:2px solid var(--sky)}
+.lbl{font-family:var(--fm);font-size:8.5px;text-transform:uppercase;letter-spacing:.2em;margin-bottom:.4rem}
+.lg{color:var(--g2)}.la{color:var(--amber)}.lr{color:var(--rose)}.ls{color:var(--sky)}
+.warn{border:1px solid rgba(232,160,32,.2);border-left:2px solid var(--amber);border-radius:var(--r);padding:1rem 1.4rem;background:rgba(232,160,32,.04);margin-bottom:1rem}
+.warn .lbl{color:var(--amber)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1rem}
+@media(max-width:600px){.g2,.g3{grid-template-columns:1fr}}
+
+/* ─── FORMULA BOX ─────────────────────────── */
+.fbox{background:var(--bg3);border:1px solid var(--bord2);border-radius:var(--r);padding:1.2rem 1.5rem;margin-bottom:1rem;font-family:var(--fm);font-size:13px;color:var(--g3);line-height:2.1;position:relative}
+.fbox .fl{position:absolute;top:-.55rem;left:1rem;font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;background:var(--bg3);padding:0 .5rem;color:var(--mut)}
+.fr{display:flex;justify-content:space-between;align-items:center;padding:.2rem 0;border-bottom:1px solid rgba(90,171,58,.07);gap:1rem;flex-wrap:wrap}
+.fr:last-child{border-bottom:none}
+.fn{font-family:var(--fb);font-size:12.5px;color:var(--mut);flex-shrink:0}
+.fv{color:var(--g3)}
+
+/* ─── INTERACTIVE ─────────────────────────── */
+.ibox{border:1px solid var(--bord);border-radius:var(--r);overflow:hidden;margin-bottom:2rem}
+.ih{background:var(--bg3);padding:.7rem 1.2rem;display:flex;align-items:center;gap:.5rem;border-bottom:1px solid var(--bord);font-family:var(--fm);font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:var(--mut)}
+.dg{background:var(--green)}.da{background:var(--amber)}.dr{background:var(--rose)}
+.dot3{width:7px;height:7px;border-radius:50%}
+.ib{padding:1.5rem;background:var(--bg2)}
+
+/* ─── PILLS ──────────────────────────────── */
+.pr{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.pp{font-family:var(--fm);font-size:11.5px;padding:.32rem .82rem;border:1px solid var(--bord2);border-radius:20px;cursor:pointer;background:var(--bg3);color:var(--mut);transition:all .15s}
+.pp:hover{color:var(--text);border-color:var(--green)}
+.pp.on{background:var(--green);color:var(--bg);border-color:var(--green);font-weight:500}
+
+/* ─── SLIDERS ────────────────────────────── */
+.sr{display:flex;align-items:center;gap:.9rem;margin-bottom:.8rem}
+.sr label{font-family:var(--fm);font-size:11px;color:var(--mut);min-width:32px}
+.sr input[type=range]{flex:1;accent-color:var(--green);height:3px}
+.sr .sv{font-family:var(--fm);font-size:11.5px;color:var(--g2);min-width:52px;text-align:right}
+
+/* ─── READOUT ────────────────────────────── */
+.rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.6rem;margin-top:.9rem}
+.rv{background:var(--bg3);border:1px solid var(--bord);border-radius:var(--r);padding:.6rem .9rem;text-align:center}
+.rvl{font-family:var(--fm);font-size:8px;text-transform:uppercase;letter-spacing:.18em;color:var(--mut);margin-bottom:.2rem}
+.rvn{font-family:var(--fm);font-size:1.05rem;color:var(--g2)}
+
+/* ─── CANVAS ─────────────────────────────── */
+canvas{display:block;border-radius:var(--r)}
+
+/* ─── BTNS ───────────────────────────────── */
+.bp{background:var(--green);color:var(--bg);border:none;border-radius:var(--r);padding:.55rem 1.2rem;font-family:var(--fb);font-size:13px;font-weight:700;cursor:pointer;transition:opacity .15s}
+.bp:hover{opacity:.85}
+.bs{background:var(--bg3);color:var(--text);border:1px solid var(--bord2);border-radius:var(--r);padding:.55rem 1.2rem;font-family:var(--fb);font-size:13px;cursor:pointer;transition:background .15s}
+.bs:hover{background:var(--bg4)}
+.bt2{background:var(--bg3);color:var(--text);border:1px solid var(--bord);border-radius:var(--r);padding:.4rem .85rem;font-family:var(--fb);font-size:12px;cursor:pointer;transition:all .15s}
+.bt2:hover{border-color:var(--green)}
+.bt2.on{background:var(--bg);border-color:var(--g2);color:var(--g2)}
+
+/* ─── TABLE ──────────────────────────────── */
+.ntbl{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:1rem}
+.ntbl th{font-family:var(--fm);font-size:8.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--mut);padding:.5rem .8rem;border-bottom:1px solid var(--bord);text-align:left}
+.ntbl td{padding:.55rem .8rem;border-bottom:1px solid rgba(90,171,58,.06);vertical-align:top}
+.ntbl td:first-child{font-family:var(--fm);color:var(--g2)}
+
+/* ─── STEP BLOCK ─────────────────────────── */
+.sb{background:var(--bg3);border:1px solid var(--bord);border-radius:var(--r);padding:1.1rem 1.3rem;margin-top:.9rem}
+.st{font-family:var(--fm);font-size:8.5px;text-transform:uppercase;letter-spacing:.2em;color:var(--mut);margin-bottom:.7rem}
+.ss{display:flex;gap:.7rem;margin-bottom:.55rem;align-items:flex-start;font-size:13px;line-height:1.55}
+.sn2{font-family:var(--fm);font-size:9px;color:var(--green);background:rgba(90,171,58,.12);border-radius:3px;padding:2px 6px;flex-shrink:0;margin-top:2px;white-space:nowrap}
+.sc2{margin-top:.7rem;padding-top:.7rem;border-top:1px solid var(--bord);font-family:var(--fm);font-size:13px;color:var(--sky);font-weight:500}
+
+/* ─── QCM ────────────────────────────────── */
+.qtb{display:flex;align-items:center;gap:.6rem;margin-bottom:1.5rem;padding-bottom:1.2rem;border-bottom:1px solid var(--bord);flex-wrap:wrap}
+.ch{font-family:var(--fm);font-size:1.15rem;color:var(--g2);padding:.28rem .7rem;border:1px solid var(--bord);border-radius:var(--r);background:var(--bg3);display:none;min-width:64px;text-align:center}
+.ch.show{display:block}
+.ch.ww{color:var(--rose);border-color:rgba(224,90,106,.4)}
+.qpb{height:2px;background:var(--bord);border-radius:2px;margin-bottom:1.5rem}
+.qpf{height:100%;background:var(--green);border-radius:2px;transition:width .3s}
+.qmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.4rem;font-family:var(--fm);font-size:11px;color:var(--mut)}
+.qmeta .sc{font-size:1.2rem;color:var(--g2)}
+.qq{font-family:var(--fd);font-size:1.22rem;font-weight:400;margin-bottom:1.4rem;line-height:1.45;color:var(--text)}
+.qopts{display:grid;gap:.6rem}
+.qo{border:1px solid var(--bord);border-radius:var(--r);padding:.85rem 1.1rem;cursor:pointer;background:var(--bg2);font-size:14px;color:var(--text);text-align:left;transition:all .15s;display:flex;align-items:center;gap:.7rem}
+.qo:hover:not(:disabled){border-color:var(--green);background:var(--bg3)}
+.ol{font-family:var(--fm);font-size:9.5px;width:22px;height:22px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--bord);color:var(--mut)}
+.qo.ok{border-color:var(--sky);background:rgba(74,154,187,.08);color:var(--sky)}
+.qo.ok .ol{background:var(--sky);color:var(--bg);border-color:var(--sky)}
+.qo.ko{border-color:var(--rose);background:rgba(224,90,106,.07);color:var(--rose)}
+.qo.ko .ol{background:var(--rose);color:var(--bg);border-color:var(--rose)}
+.qfb{margin-top:1rem;padding:.85rem 1.1rem;border-radius:var(--r);font-size:13px;display:none}
+.qfb.show{display:block}
+.qfb.ok{background:rgba(74,154,187,.08);border:1px solid rgba(74,154,187,.25);color:var(--sky)}
+.qfb.ko{background:rgba(224,90,106,.07);border:1px solid rgba(224,90,106,.22);color:var(--rose)}
+.qnav{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1.3rem;flex-wrap:wrap}
+.qfin{text-align:center;padding:2.5rem 1rem}
+.qfin .big{font-family:var(--fd);font-size:3.8rem;color:var(--g2)}
+
+/* ─── CONTACT ─────────────────────────────── */
+.ccg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;margin-top:1.5rem}
+.cc{display:flex;flex-direction:column;align-items:center;gap:.75rem;padding:1.5rem;border:1px solid var(--bord);border-radius:var(--r);background:var(--bg2);text-decoration:none;color:var(--text);transition:all .2s}
+.cc:hover{border-color:var(--g2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(90,171,58,.1)}
+.qrb{border:2px solid var(--bg4);border-radius:5px;overflow:hidden}
+.qrb img{display:block;width:110px;height:110px}
+.ccl{font-family:var(--fm);font-size:9px;text-transform:uppercase;letter-spacing:.2em;color:var(--mut)}
+.cct{font-family:var(--fd);font-size:1rem}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <div class="badge">MPSI · MP2I — Premier semestre · Section 4</div>
+    <h1>Techniques <em>Différentielles</em><br>&amp; <span class="df">Intégrales</span></h1>
+    <p class="sub"><a href="https://prepas.org/ups.php?document=69" target="_blank" rel="noopener noreferrer">Programme officiel</a> CPGE · Pages 10–12</p>
+    <nav>
+      <button class="on" onclick="go('fonctions',this)"><span class="tn">01</span>Fonctions usuelles</button>
+      <button onclick="go('derivation',this)"><span class="tn">02</span>Dérivation</button>
+      <button onclick="go('primitives',this)"><span class="tn">03</span>Primitives</button>
+      <button onclick="go('edo',this)"><span class="tn">04</span>Équations diff.</button>
+      <button onclick="go('qcm',this)"><span class="tn">05</span>S'entraîner</button>
+      <button onclick="go('contact',this)"><span class="tn">06</span>Contact</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ══════════════ 01 FONCTIONS ══════════════ -->
+<div id="fonctions" class="section on">
+  <div class="sh"><div class="sn">01</div><div>
+    <h2>Fonctions usuelles</h2>
+    <p>Généralités, parité, monotonie, fonctions exponentielle, logarithme, puissances, fonctions circulaires réciproques et hyperboliques.</p>
+  </div></div>
+
+  <div class="bloc">
+    <div class="bt">Généralités sur les fonctions</div>
+    <div class="g2">
+      <div class="card cg"><div class="lbl lg">Parité / Imparité</div>
+        <p style="font-size:13px"><strong>Paire :</strong> f(−x)=f(x), graphe symétrique par rapport à l'axe Oy.<br><strong>Impaire :</strong> f(−x)=−f(x), graphe symétrique par rapport à O.<br>Réduction du domaine d'étude.</p>
+      </div>
+      <div class="card ca"><div class="lbl la">Monotonie</div>
+        <p style="font-size:13px"><strong>Strictement croissante :</strong> x&lt;y ⟹ f(x)&lt;f(y)<br><strong>Bornée :</strong> ∃M, ∀x, |f(x)| ≤ M<br>f bornée ⟺ |f| majorée</p>
+      </div>
+    </div>
+    <div class="fbox"><span class="fl">Transformations graphiques</span>
+      <div class="fr"><span class="fn">Translat. horiz.</span><span class="fv">x ↦ f(x+a) : décalage de a vers la gauche</span></div>
+      <div class="fr"><span class="fn">Dilatation horiz.</span><span class="fv">x ↦ f(ax) : contraction si a>1</span></div>
+      <div class="fr"><span class="fn">Symétrie Oy</span><span class="fv">x ↦ f(−x) : réflexion par rapport à Oy</span></div>
+      <div class="fr"><span class="fn">Symétrie Ox</span><span class="fv">x ↦ −f(x) : réflexion par rapport à Ox</span></div>
+    </div>
+  </div>
+
+  <div class="bloc">
+    <div class="bt">Fonctions de référence — traceur interactif</div>
+    <div class="ibox">
+      <div class="ih"><div class="dot3 dg"></div><div class="dot3 da"></div><div class="dot3 dr"></div>Visualiser f, f' et la tangente — choisir une fonction</div>
+      <div class="ib">
+        <div class="pr" id="fn-pills">
+          <button class="pp on" onclick="selFn(this,'exp')">eˣ</button>
+          <button class="pp" onclick="selFn(this,'ln')">ln x</button>
+          <button class="pp" onclick="selFn(this,'sqrt')">√x</button>
+          <button class="pp" onclick="selFn(this,'x2')">x²</button>
+          <button class="pp" onclick="selFn(this,'x3')">x³</button>
+          <button class="pp" onclick="selFn(this,'sin')">sin x</button>
+          <button class="pp" onclick="selFn(this,'cos')">cos x</button>
+          <button class="pp" onclick="selFn(this,'tan')">tan x</button>
+          <button class="pp" onclick="selFn(this,'sh')">sh x</button>
+          <button class="pp" onclick="selFn(this,'ch')">ch x</button>
+          <button class="pp" onclick="selFn(this,'arctan')">arctan x</button>
+          <button class="pp" onclick="selFn(this,'arcsin')">arcsin x</button>
+        </div>
+        <div class="sr"><label>x₀ =</label><input type="range" id="fn-x0" min="-4" max="4" value="1" step=".05" oninput="updFn()"><span class="sv" id="fn-x0v">1.00</span></div>
+        <div class="g2" style="align-items:start">
+          <div>
+            <canvas id="fn-canvas" width="440" height="280" style="width:100%;background:var(--bg3)"></canvas>
+            <div style="display:flex;gap:.5rem;margin-top:.6rem;font-family:var(--fm);font-size:11px">
+              <span style="color:var(--green)">── f(x)</span>
+              <span style="color:var(--amber)">── f'(x)</span>
+              <span style="color:var(--rose)">── tangente en x₀</span>
+            </div>
+          </div>
+          <div>
+            <div class="rg">
+              <div class="rv"><div class="rvl">f(x₀)</div><div class="rvn" id="fv-fx">—</div></div>
+              <div class="rv"><div class="rvl">f'(x₀)</div><div class="rvn" id="fv-dfx">—</div></div>
+            </div>
+            <div class="card" style="margin-top:.8rem;padding:.9rem 1rem">
+              <div class="lbl lg">Formule</div>
+              <div id="fn-formula" style="font-family:var(--fm);font-size:12px;color:var(--g3);margin-top:.3rem;line-height:2.1"></div>
+            </div>
+            <div class="card ca" style="margin-top:.6rem;padding:.9rem 1rem">
+              <div class="lbl la">Tangente en x₀</div>
+              <div id="fn-tangent" style="font-family:var(--fm);font-size:12px;color:var(--g3);margin-top:.3rem"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bloc">
+    <div class="bt">Tableau de référence — dérivées des fonctions usuelles</div>
+    <table class="ntbl">
+      <thead><tr><th>Fonction f(x)</th><th>Domaine</th><th>Dérivée f'(x)</th><th>Remarques</th></tr></thead>
+      <tbody id="deriv-table"></tbody>
+    </table>
+  </div>
+
+  <div class="bloc">
+    <div class="bt">Croissances comparées</div>
+    <div class="fbox"><span class="fl">Hiérarchie en +∞</span>
+      <div class="fr"><span class="fn">ln vs puiss.</span><span class="fv">lnᵝ(x) = o(xᵅ) pour tout α>0, β∈ℝ</span></div>
+      <div class="fr"><span class="fn">puiss. vs exp.</span><span class="fv">xᵅ = o(eˣ) pour tout α∈ℝ</span></div>
+      <div class="fr"><span class="fn">ln(1+x)</span><span class="fv">ln(1+x) ≤ x pour tout x > −1</span></div>
+      <div class="fr"><span class="fn">eˣ</span><span class="fv">eˣ ≥ 1+x pour tout x∈ℝ</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ 02 DÉRIVATION ══════════════ -->
+<div id="derivation" class="section">
+  <div class="sh"><div class="sn">02</div><div>
+    <h2>Dérivation</h2>
+    <p>Règles opératoires, dérivées d'ordre supérieur, formule de Leibniz, dérivée d'une réciproque, fonctions complexes.</p>
+  </div></div>
+
+  <div class="bloc">
+    <div class="bt">Règles opératoires</div>
+    <div class="fbox"><span class="fl">Dérivées — règles de calcul</span>
+      <div class="fr"><span class="fn">Linéarité</span><span class="fv">(αf + βg)' = αf' + βg'</span></div>
+      <div class="fr"><span class="fn">Produit (Leibniz)</span><span class="fv">(fg)' = f'g + fg'</span></div>
+      <div class="fr"><span class="fn">Quotient</span><span class="fv">(f/g)' = (f'g − fg') / g²</span></div>
+      <div class="fr"><span class="fn">Composée (chaîne)</span><span class="fv">(f∘g)' = g' · (f'∘g)</span></div>
+      <div class="fr"><span class="fn">Réciproque</span><span class="fv">(f⁻¹)'(y) = 1 / f'(f⁻¹(y))</span></div>
+    </div>
+    <div class="fbox"><span class="fl">Formule de Leibniz — ordre n</span>
+      <div class="fr"><span class="fn">(fg)⁽ⁿ⁾</span><span class="fv">∑ₖ₌₀ⁿ C(n,k) f⁽ᵏ⁾ g⁽ⁿ⁻ᵏ⁾</span></div>
+      <div class="fr"><span class="fn">Classe Cᵏ</span><span class="fv">f de classe Cᵏ si f⁽ᵏ⁾ existe et est continue</span></div>
+      <div class="fr"><span class="fn">Classe C∞</span><span class="fv">f indéfiniment dérivable</span></div>
+    </div>
+  </div>
+
+  <div class="bloc">
+    <div class="bt">Outil — calculateur de dérivées composées</div>
+    <div class="ibox">
+      <div class="ih"><div class="dot3 dg"></div><div class="dot3 da"></div><div class="dot3 dr"></div>Visualiser (f∘g)' = g'·(f'∘g) — choisir f et g</div>
+      <div class="ib">
+        <div class="g2">
+          <div>
+            <div style="margin-bottom:.8rem;font-family:var(--fm);font-size:11px;color:var(--mut)">Choisir f :</div>
+            <div class="pr" id="comp-f-pills">
+              <button class="pp on" onclick="selCompF(this,'exp')">eˣ</button>
+              <button class="pp" onclick="selCompF(this,'ln')">ln x</button>
+              <button class="pp" onclick="selCompF(this,'sin')">sin x</button>
+              <button class="pp" onclick="selCompF(this,'x2')">x²</button>
+              <button class="pp" onclick="selCompF(this,'sqrt')">√x</button>
+            </div>
+            <div style="margin-bottom:.8rem;font-family:var(--fm);font-size:11px;color:var(--mut)">Choisir g :</div>
+            <div class="pr" id="comp-g-pills">
+              <button class="pp on" onclick="selCompG(this,'x2')">x²</button>
+              <button class="pp" onclick="selCompG(this,'sin')">sin x</button>
+              <button class="pp" onclick="selCompG(this,'cos')">cos x</button>
+              <button class="pp" onclick="selCompG(this,'x3')">x³</button>
+              <button class="pp" onclick="selCompG(this,'exp')">eˣ</button>
+            </div>
+            <div id="comp-formula" style="background:var(--bg3);border:1px solid var(--bord2);border-radius:var(--r);padding:1rem;font-family:var(--fm);font-size:12.5px;color:var(--g3);line-height:2.2;margin-top:.5rem"></div>
+          </div>
+          <canvas id="comp-canvas" width="320" height="260" style="width:100%;background:var(--bg3)"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bloc">
+    <div class="bt">Interprétation géométrique &amp; Tangente</div>
+    <div class="g2">
+      <div class="card cg"><div class="lbl lg">Nombre dérivé</div>
+        <p style="font-size:13px">f'(a) = lim<sub>h→0</sub> [f(a+h)−f(a)] / h<br><br>C'est le <strong>coefficient directeur de la tangente</strong> au graphe de f au point (a, f(a)).</p>
+      </div>
+      <div class="card ca"><div class="lbl la">Équation de la tangente</div>
+        <p style="font-size:13px;font-family:var(--fm);color:var(--g3)">y = f(a) + f'(a)(x − a)<br><br><span style="color:var(--mut)">Développement limité ordre 1 :<br>f(a+h) ≈ f(a) + f'(a)·h</span></p>
+      </div>
+    </div>
+    <div class="warn"><div class="lbl">Fonctions complexes d'une variable réelle</div>
+      <p style="font-size:13px">Pour f : I → ℂ, f = Re(f) + i·Im(f), la dérivée est définie composante par composante :<br><strong>f'(t) = Re(f)'(t) + i·Im(f)'(t)</strong><br>En particulier : (e<sup>φ(t)</sup>)' = φ'(t)·e<sup>φ(t)</sup> si φ est à valeurs complexes.</p>
+    </div>
+  </div>
+
+  <div class="bloc">
+    <div class="bt">Outil — taux d'accroissement &amp; convergence vers f'</div>
+    <div class="ibox">
+      <div class="ih"><div class="dot3 dg"></div><div class="dot3 da"></div><div class="dot3 dr"></div>Visualiser (f(a+h)−f(a))/h → f'(a) quand h→0</div>
+      <div class="ib">
+        <div class="pr" id="ta-pills">
+          <button class="pp on" onclick="selTA(this,'sin')">sin x</button>
+          <button class="pp" onclick="selTA(this,'exp')">eˣ</button>
+          <button class="pp" onclick="selTA(this,'x2')">x²</button>
+          <button class="pp" onclick="selTA(this,'ln')">ln x</button>
+        </div>
+        <div class="sr"><label>a =</label><input type="range" id="ta-a" min="-2" max="2" value="0.5" step=".05" oninput="updTA()"><span class="sv" id="ta-av">0.50</span></div>
+        <div class="sr"><label>h =</label><input type="range" id="ta-h" min="-20" max="-1" value="-10" step="1" oninput="updTA()"><span class="sv" id="ta-hv">0.100</span></div>
+        <canvas id="ta-canvas" width="600" height="240" style="width:100%;background:var(--bg3)"></canvas>
+        <div id="ta-result" style="font-family:var(--fm);font-size:12.5px;color:var(--g3);margin-top:.8rem;text-align:center;padding:.8rem;background:var(--bg3);border-radius:var(--r);border:1px solid var(--bord)"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ 03 PRIMITIVES ══════════════ -->
+<div id="primitives" class="section">
+  <div class="sh"><div class="sn">03</div><div>
+    <h2>Primitives &amp; Intégration</h2>
+    <p>Calcul de primitives, intégration par parties, changement de variable, primitives des fonctions usuelles.</p>
+  </div></div>
+
+  <div class="bloc">
+    <div class="bt">Primitives usuelles — tableau de référence</div>
+    <table class="ntbl">
+      <thead><tr><th>f(x)</th><th>Primitive F(x)</th><th>Conditions</th></tr></thead>
+      <tbody id="prim-table"></tbody>
+    </table>
+  </div>
+
+  <div class="bloc">
+    <div class="bt">Techniques de calcul</div>
+    <div class="fbox"><span class="fl">Méthodes fondamentales</span>
+      <div class="fr"><span class="fn">IPP</span><span class="fv">∫u·v' = [u·v] − ∫u'·v</span></div>
+      <div class="fr"><span class="fn">Changement de var.</span><span class="fv">∫f(g(t))g'(t)dt = ∫f(u)du avec u=g(t)</span></div>
+      <div class="fr"><span class="fn">Dérivée composée</span><span class="fv">∫g'(t)·f'(g(t))dt = f(g(t)) + C</span></div>
+      <div class="fr"><span class="fn">u'/u</span><span class="fv">∫f'(x)/f(x) dx = ln|f(x)| + C</span></div>
+      <div class="fr"><span class="fn">u'·f(u)</span><span class="fv">∫g'(x)·f(g(x)) dx = F(g(x)) + C</span></div>
+    </div>
+    <div class="warn"><div class="lbl">Lien primitives et intégrales</div>
+      <p style="font-size:13px">Si F est une primitive de f sur I, alors : ∫<sub>a</sub><sup>b</sup> f(t)dt = F(b) − F(a).<br>Toute fonction continue sur un intervalle I possède des primitives sur I.<br>Pour f continue, x ↦ ∫<sub>x₀</sub><sup>x</sup> f(t)dt est l'unique primitive s'annulant en x₀.</p>
+    </div>
+  </div>
+
+  <div class="bloc">
+    <div class="bt">Outil — intégration par parties interactive</div>
+    <div class="ibox">
+      <div class="ih"><div class="dot3 dg"></div><div class="dot3 da"></div><div class="dot3 dr"></div>IPP : ∫u·v' dx = [uv] − ∫u'·v — exemples commentés</div>
+      <div class="ib">
+        <div class="pr" id="ipp-pills">
+          <button class="pp on" onclick="selIPP(this,0)">∫x·eˣ dx</button>
+          <button class="pp" onclick="selIPP(this,1)">∫x·sin x dx</button>
+          <button class="pp" onclick="selIPP(this,2)">∫ln x dx</button>
+          <button class="pp" onclick="selIPP(this,3)">∫x·ln x dx</button>
+          <button class="pp" onclick="selIPP(this,4)">∫eˣ·cos x dx</button>
+        </div>
+        <div id="ipp-out" style="font-family:var(--fm);font-size:13px;color:var(--g3);background:var(--bg3);border:1px solid var(--bord2);border-radius:var(--r);padding:1.2rem 1.4rem;line-height:2.3"></div>
+        <div id="ipp-steps" style="margin-top:.8rem"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bloc">
+    <div class="bt">Outil — visualisation de l'aire sous la courbe</div>
+    <div class="ibox">
+      <div class="ih"><div class="dot3 dg"></div><div class="dot3 da"></div><div class="dot3 dr"></div>∫ₐᵇ f(t) dt — visualisation géométrique</div>
+      <div class="ib">
+        <div class="pr" id="int-pills">
+          <button class="pp on" onclick="selInt(this,'sin')">sin x</button>
+          <button class="pp" onclick="selInt(this,'x2')">x²</button>
+          <button class="pp" onclick="selInt(this,'exp')">eˣ</button>
+          <button class="pp" onclick="selInt(this,'cos')">cos x</button>
+          <button class="pp" onclick="selInt(this,'x3')">x³−x</button>
+        </div>
+        <div class="g2">
+          <div>
+            <div class="sr"><label>a =</label><input type="range" id="int-a" min="-3" max="2" value="0" step=".1" oninput="updInt()"><span class="sv" id="int-av">0.0</span></div>
+            <div class="sr"><label>b =</label><input type="range" id="int-b" min="-2" max="3" value="2" step=".1" oninput="updInt()"><span class="sv" id="int-bv">2.0</span></div>
+            <div id="int-result" style="background:var(--bg3);border:1px solid var(--bord2);border-radius:var(--r);padding:1rem;font-family:var(--fm);font-size:13px;color:var(--g3);line-height:2;margin-top:.5rem"></div>
+          </div>
+          <canvas id="int-canvas" width="320" height="240" style="width:100%;background:var(--bg3)"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ 04 ÉQUATIONS DIFF ══════════════ -->
+<div id="edo" class="section">
+  <div class="sh"><div class="sn">04</div><div>
+    <h2>Équations différentielles</h2>
+    <p>EDO linéaires du 1er et 2e ordre à coefficients constants, méthode de variation de la constante, problème de Cauchy.</p>
+  </div></div>
+
+  <div class="bloc">
+    <div class="bt">EDO linéaire du 1er ordre</div>
+    <div class="card cg"><div class="lbl lg">Forme générale</div>
+      <p style="font-family:var(--fm);font-size:14px;color:var(--g3);margin-bottom:.5rem">y' + a(x)·y = b(x)</p>
+      <p style="font-size:13px">où a et b sont continues sur un intervalle I. Cas particulier : a constant.</p>
+    </div>
+    <div class="fbox"><span class="fl">Méthode de résolution</span>
+      <div class="fr"><span class="fn">1. Homogène</span><span class="fv">y' + a(x)y = 0 ⟹ y = C·e^{−A(x)} où A' = a</span></div>
+      <div class="fr"><span class="fn">2. Superposition</span><span class="fv">Sol. générale = sol. particulière + sol. homogène</span></div>
+      <div class="fr"><span class="fn">3. Variation cste</span><span class="fv">Poser y = C(x)·e^{−A(x)}, résoudre C'(x)</span></div>
+      <div class="fr"><span class="fn">4. Cauchy</span><span class="fv">Condition initiale y(x₀)=y₀ ⟹ solution unique</span></div>
+    </div>
+    <div class="sb"><div class="st">Exemple complet — y' + 2y = eˣ</div>
+      <div class="ss"><span class="sn2">Hom.</span><span>y' + 2y = 0 ⟹ y<sub>h</sub> = C·e<sup>−2x</sup></span></div>
+      <div class="ss"><span class="sn2">Part.</span><span>Chercher y<sub>p</sub> = Ae<sup>x</sup> : y<sub>p</sub>' = Ae<sup>x</sup>, donc Ae<sup>x</sup> + 2Ae<sup>x</sup> = e<sup>x</sup> ⟹ A = 1/3</span></div>
+      <div class="ss"><span class="sn2">Gén.</span><span>y = C·e<sup>−2x</sup> + (1/3)e<sup>x</sup> avec C ∈ ℝ</span></div>
+      <div class="sc2">Solution générale : y(x) = Ce<sup>−2x</sup> + e<sup>x</sup>/3 □</div>
+    </div>
+  </div>
+
+  <div class="bloc">
+    <div class="bt">EDO linéaire du 2e ordre à coefficients constants</div>
+    <div class="card ca"><div class="lbl la">Forme générale</div>
+      <p style="font-family:var(--fm);font-size:14px;color:var(--g3);margin-bottom:.5rem">y'' + ay' + by = f(x)</p>
+      <p style="font-size:13px">a, b scalaires constants, f continue. Équation caractéristique : r² + ar + b = 0.</p>
+    </div>
+    <div class="fbox"><span class="fl">Équation homogène — selon le discriminant Δ = a²−4b</span>
+      <div class="fr"><span class="fn">Δ > 0 : r₁, r₂ réels</span><span class="fv">y = C₁e^{r₁x} + C₂e^{r₂x}</span></div>
+      <div class="fr"><span class="fn">Δ = 0 : r double</span><span class="fv">y = (C₁ + C₂x)e^{rx}</span></div>
+      <div class="fr"><span class="fn">Δ < 0 : α±iβ</span><span class="fv">y = e^{αx}(C₁cos βx + C₂sin βx)</span></div>
+    </div>
+    <div class="warn"><div class="lbl">Seconds membres particuliers — <a href="https://prepas.org/ups.php?document=69" target="_blank" rel="noopener noreferrer">programme officiel</a></div>
+      <p style="font-size:13px">Les étudiants doivent savoir trouver une solution particulière quand f(x) est :<br>
+      • Un <strong>polynôme</strong> → chercher y<sub>p</sub> polynôme de même degré (ou degré sup. si résonnance)<br>
+      • <strong>Ae^{λx}</strong> → chercher y<sub>p</sub> = ae^{λx} si λ n'est pas racine; xe^{λx} si racine simple; x²e^{λx} si racine double<br>
+      • <strong>B cos(ωx) ou B sin(ωx)</strong> → chercher y<sub>p</sub> = a cos(ωx) + b sin(ωx)</p>
+    </div>
+  </div>
+
+  <div class="bloc">
+    <div class="bt">Outil — visualisation des solutions d'EDO du 1er ordre</div>
+    <div class="ibox">
+      <div class="ih"><div class="dot3 dg"></div><div class="dot3 da"></div><div class="dot3 dr"></div>y' + ay = b — champ de directions &amp; trajectoires</div>
+      <div class="ib">
+        <div class="g2" style="align-items:start">
+          <div>
+            <div class="sr"><label>a =</label><input type="range" id="edo-a" min="-3" max="3" value="1" step=".1" oninput="updEdo()"><span class="sv" id="edo-av">1.0</span></div>
+            <div class="sr"><label>b =</label><input type="range" id="edo-b" min="-3" max="3" value="0" step=".1" oninput="updEdo()"><span class="sv" id="edo-bv">0.0</span></div>
+            <div class="sr"><label>y₀ =</label><input type="range" id="edo-y0" min="-3" max="3" value="1" step=".1" oninput="updEdo()"><span class="sv" id="edo-y0v">1.0</span></div>
+            <div id="edo-formula" style="background:var(--bg3);border:1px solid var(--bord2);border-radius:var(--r);padding:1rem;font-family:var(--fm);font-size:12.5px;color:var(--g3);line-height:2.2;margin-top:.6rem"></div>
+          </div>
+          <canvas id="edo-canvas" width="340" height="300" style="width:100%;background:var(--bg3)"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bloc">
+    <div class="bt">Outil — EDO du 2e ordre : portrait de phase</div>
+    <div class="ibox">
+      <div class="ih"><div class="dot3 dg"></div><div class="dot3 da"></div><div class="dot3 dr"></div>y'' + ay' + by = 0 — régimes selon Δ</div>
+      <div class="ib">
+        <div class="pr" id="edo2-pills">
+          <button class="pp on" onclick="selEdo2(this,'overdamp')">Δ>0 (sur-amorti)</button>
+          <button class="pp" onclick="selEdo2(this,'crit')">Δ=0 (critique)</button>
+          <button class="pp" onclick="selEdo2(this,'underdamp')">Δ&lt;0 (sous-amorti)</button>
+        </div>
+        <div class="g2" style="align-items:start">
+          <div>
+            <div class="sr"><label>a =</label><input type="range" id="edo2-a" min="-1" max="5" value="3" step=".1" oninput="updEdo2()"><span class="sv" id="edo2-av">3.0</span></div>
+            <div class="sr"><label>b =</label><input type="range" id="edo2-b" min=".01" max="6" value="2" step=".1" oninput="updEdo2()"><span class="sv" id="edo2-bv">2.0</span></div>
+            <div id="edo2-formula" style="background:var(--bg3);border:1px solid var(--bord2);border-radius:var(--r);padding:1rem;font-family:var(--fm);font-size:12px;color:var(--g3);line-height:2.2;margin-top:.6rem"></div>
+          </div>
+          <canvas id="edo2-canvas" width="340" height="280" style="width:100%;background:var(--bg3)"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ 05 QCM ══════════════ -->
+<div id="qcm" class="section">
+  <div class="sh"><div class="sn">05</div><div>
+    <h2>S'entraîner — QCM</h2>
+    <p>Banque de 25 questions sur le calcul différentiel et intégral. Chaque tirage pioche 8 questions.</p>
+  </div></div>
+  <div class="qtb">
+    <div style="display:flex;gap:.5rem;flex:1;flex-wrap:wrap">
+      <button class="bt2" onclick="newQ()">↻ Nouveau QCM</button>
+      <button class="bt2" id="ch-btn" onclick="togCh()">⏱ Chrono</button>
+      <button class="bt2" id="ch-pau" onclick="pCh()" style="display:none">⏸ Pause</button>
+    </div>
+    <div class="ch" id="chro">00:00</div>
+  </div>
+  <div id="qcont"></div>
+</div>
+
+<!-- ══════════════ 06 CONTACT ══════════════ -->
+<div id="contact" class="section">
+  <div class="sh"><div class="sn">06</div><div>
+    <h2>Contact &amp; Rendez-vous</h2>
+    <p>Scanne le QR code pour prendre rendez-vous ou accéder aux ressources complémentaires.</p>
+  </div></div>
+  <div class="ccg">
+    <a class="cc" href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" target="_blank">
+      <div style="font-size:1.8rem">👨‍👩‍👧</div>
+      <div class="qrb"><img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&color=5aab3a&bgcolor=0d1208&data=https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" alt="QR Parents"></div>
+      <div class="ccl">Parents — 15 min</div>
+      <div class="cct">Présentation de l'outil</div>
+    </a>
+    <a class="cc" href="https://forms.gle/JEVVRr9GfTMru5mM8" target="_blank">
+      <div style="font-size:1.8rem">📋</div>
+      <div class="qrb"><img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&color=5aab3a&bgcolor=0d1208&data=https://forms.gle/JEVVRr9GfTMru5mM8" alt="QR Form"></div>
+      <div class="ccl">Formulaire</div>
+      <div class="cct">Google Forms</div>
+    </a>
+  </div>
+  <div style="margin-top:2.5rem;padding:1rem 1.2rem;border:1px solid var(--bord);border-radius:var(--r);font-size:12px;color:var(--mut);display:flex;gap:.75rem">
+    <span style="flex-shrink:0">📋</span>
+    <span><a href="https://prepas.org/ups.php?document=69" target="_blank" rel="noopener noreferrer">Programme officiel CPGE MPSI / MP2I</a> · Annexe 1 · Ministère de l'Enseignement supérieur · 2021 · Section « Techniques fondamentales de calcul différentiel et intégral » pages 10–12.</span>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ═══ TABS ═══════════════════════════════════════
+function go(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  btn.classList.add('on');
+}
+
+// ═══ MATH HELPERS ════════════════════════════════
+const PI=Math.PI;
+function fmt(v,d=3){if(!isFinite(v))return'∞';return(Math.round(v*10**d)/10**d).toFixed(d);}
+function fmt2(v){return fmt(v,2);}
+
+// Function registry
+const FN={
+  exp:{ f:x=>Math.exp(x), df:x=>Math.exp(x), name:'eˣ', dname:'eˣ', dom:'ℝ', note:'Convexe, croissante, >0' },
+  ln: { f:x=>x>0?Math.log(x):NaN, df:x=>x>0?1/x:NaN, name:'ln x', dname:'1/x', dom:'ℝ₊*', note:'Concave, croissante' },
+  sqrt:{ f:x=>x>=0?Math.sqrt(x):NaN, df:x=>x>0?1/(2*Math.sqrt(x)):NaN, name:'√x', dname:'1/(2√x)', dom:'ℝ₊', note:'Concave, croissante' },
+  x2: { f:x=>x*x, df:x=>2*x, name:'x²', dname:'2x', dom:'ℝ', note:'Paire, convexe' },
+  x3: { f:x=>x*x*x, df:x=>3*x*x, name:'x³', dname:'3x²', dom:'ℝ', note:'Impaire, point d\'inflexion en 0' },
+  sin:{ f:x=>Math.sin(x), df:x=>Math.cos(x), name:'sin x', dname:'cos x', dom:'ℝ', note:'2π-périodique, impaire' },
+  cos:{ f:x=>Math.cos(x), df:x=>-Math.sin(x), name:'cos x', dname:'−sin x', dom:'ℝ', note:'2π-périodique, paire' },
+  tan:{ f:x=>{const c=Math.cos(x);return Math.abs(c)<0.01?NaN:Math.sin(x)/c;}, df:x=>{const c=Math.cos(x);return Math.abs(c)<0.01?NaN:1/(c*c);}, name:'tan x', dname:'1/cos²x', dom:'ℝ \\ {π/2+kπ}', note:'π-périodique, impaire' },
+  sh: { f:x=>(Math.exp(x)-Math.exp(-x))/2, df:x=>(Math.exp(x)+Math.exp(-x))/2, name:'sh x', dname:'ch x', dom:'ℝ', note:'Impaire, ch²−sh²=1' },
+  ch: { f:x=>(Math.exp(x)+Math.exp(-x))/2, df:x=>(Math.exp(x)-Math.exp(-x))/2, name:'ch x', dname:'sh x', dom:'ℝ', note:'Paire, convexe, ≥1' },
+  arctan:{ f:x=>Math.atan(x), df:x=>1/(1+x*x), name:'arctan x', dname:'1/(1+x²)', dom:'ℝ', note:'Impaire, bornée ∈(−π/2,π/2)' },
+  arcsin:{ f:x=>Math.abs(x)<=1?Math.asin(x):NaN, df:x=>Math.abs(x)<1?1/Math.sqrt(1-x*x):NaN, name:'arcsin x', dname:'1/√(1−x²)', dom:'[−1,1]', note:'Impaire, ∈[−π/2,π/2]' },
+};
+
+// Canvas draw utility
+function drawAxes(ctx,W,H,cx,cy,sx,sy,opts={}){
+  ctx.clearRect(0,0,W,H);
+  // grid
+  const gstep=opts.gstep||1;
+  for(let g=-10;g<=10;g+=gstep){
+    ctx.strokeStyle='rgba(90,171,58,0.07)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(cx+g*sx,0);ctx.lineTo(cx+g*sx,H);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,cy+g*sy);ctx.lineTo(W,cy+g*sy);ctx.stroke();
+  }
+  // axes
+  ctx.strokeStyle='rgba(90,171,58,0.25)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(W,cy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,0);ctx.lineTo(cx,H);ctx.stroke();
+  // labels
+  ctx.font='9px Fira Code,monospace';ctx.fillStyle='rgba(90,171,58,0.3)';ctx.textAlign='center';
+  for(let g=-5;g<=5;g++){if(g===0)continue;
+    if(Math.abs(cx+g*sx)>5&&Math.abs(cx+g*sx)<W-5) ctx.fillText(g,cx+g*sx,cy+13);
+    if(Math.abs(cy-g*sy)>5&&Math.abs(cy-g*sy)<H-5) ctx.fillText(g,cx+14,cy-g*sy+3);
+  }
+}
+function plotFn(ctx,fn,cx,cy,sx,sy,W,col,lw=2){
+  ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();
+  let started=false;
+  for(let px=0;px<W;px++){
+    const x=(px-cx)/sx,y=fn(x);
+    if(!isFinite(y)||isNaN(y)||Math.abs(y)>15){started=false;continue;}
+    const py=cy-y*sy;
+    if(!started){ctx.moveTo(px,py);started=true;}else ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+}
+
+// ═══ FN TRACER ═══════════════════════════════════
+let curFn='exp';
+function selFn(btn,fn){
+  document.querySelectorAll('#fn-pills .pp').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');curFn=fn;updFn();
+}
+function updFn(){
+  const x0=parseFloat(document.getElementById('fn-x0').value);
+  document.getElementById('fn-x0v').textContent=fmt2(x0);
+  const fn=FN[curFn];
+  const fx=fn.f(x0),dfx=fn.df(x0);
+  document.getElementById('fv-fx').textContent=isFinite(fx)?fmt(fx,3):'∞';
+  document.getElementById('fv-dfx').textContent=isFinite(dfx)?fmt(dfx,3):'∞';
+  document.getElementById('fn-formula').innerHTML=`f(x) = ${fn.name}<br>f'(x) = ${fn.dname}<br>Dom : ${fn.dom}<br>${fn.note}`;
+  document.getElementById('fn-tangent').textContent=isFinite(fx)&&isFinite(dfx)?`y = ${fmt2(fx)} + ${fmt2(dfx)}(x − ${fmt2(x0)})`:'Non définie';
+  // draw
+  const cvs=document.getElementById('fn-canvas');
+  cvs.width=cvs.offsetWidth||440;
+  const ctx=cvs.getContext('2d');
+  const W=cvs.width,H=cvs.height,cx=W/2,cy=H/2,sx=55,sy=45;
+  drawAxes(ctx,W,H,cx,cy,sx,sy);
+  plotFn(ctx,fn.f,cx,cy,sx,sy,W,'rgba(90,171,58,0.9)',2.2);
+  plotFn(ctx,fn.df,cx,cy,sx,sy,W,'rgba(232,160,32,0.8)',1.8);
+  // tangent
+  if(isFinite(fx)&&isFinite(dfx)){
+    const x1=-cx/sx,x2=(W-cx)/sx;
+    const y1=fx+dfx*(x1-x0),y2=fx+dfx*(x2-x0);
+    ctx.strokeStyle='rgba(224,90,106,0.8)';ctx.lineWidth=1.5;ctx.setLineDash([5,4]);
+    ctx.beginPath();ctx.moveTo(0,cy-y1*sy);ctx.lineTo(W,cy-y2*sy);ctx.stroke();ctx.setLineDash([]);
+    // point
+    ctx.fillStyle='var(--rose)';ctx.beginPath();ctx.arc(cx+x0*sx,cy-fx*sy,5,0,2*PI);ctx.fill();
+  }
+}
+
+// ═══ DERIV TABLE ═════════════════════════════════
+const derivData=[
+  ['eˣ','ℝ','eˣ',''],
+  ['ln x','ℝ₊*','1/x',''],
+  ['xᵅ (α∈ℝ)','ℝ₊* (ou ℝ si α∈ℕ)','αxᵅ⁻¹','α=0 → cste'],
+  ['sin x','ℝ','cos x',''],
+  ['cos x','ℝ','−sin x',''],
+  ['tan x','ℝ\\{π/2+kπ}','1/cos²x = 1+tan²x',''],
+  ['sh x = (eˣ−e⁻ˣ)/2','ℝ','ch x','ch²−sh²=1'],
+  ['ch x = (eˣ+e⁻ˣ)/2','ℝ','sh x','paire, ≥1'],
+  ['th x','ℝ','1/ch²x = 1−th²x','bornée'],
+  ['arcsin x','[−1,1]','1/√(1−x²)',''],
+  ['arccos x','[−1,1]','−1/√(1−x²)','arcsin+arccos=π/2'],
+  ['arctan x','ℝ','1/(1+x²)','bornée ∈(−π/2,π/2)'],
+];
+document.getElementById('deriv-table').innerHTML=derivData.map(([f,d,df,n])=>
+  `<tr><td>${f}</td><td style="color:var(--mut);font-size:12px">${d}</td><td>${df}</td><td style="color:var(--mut);font-size:12px">${n}</td></tr>`
+).join('');
+
+// ═══ PRIM TABLE ══════════════════════════════════
+const primData=[
+  ['xⁿ (n≠−1)','xⁿ⁺¹/(n+1) + C','n∈ℤ ou ℝ'],
+  ['1/x','ln|x| + C','x≠0'],
+  ['eˣ','eˣ + C',''],
+  ['eˡˣ','eˡˣ/λ + C','λ≠0'],
+  ['eᵃˣcos(bx)','eᵃˣ(acos bx+b sin bx)/(a²+b²)',''],
+  ['eᵃˣsin(bx)','eᵃˣ(asin bx−b cos bx)/(a²+b²)',''],
+  ['sin x','−cos x + C',''],
+  ['cos x','sin x + C',''],
+  ['1/cos²x','tan x + C','cos x≠0'],
+  ['sh x','ch x + C',''],
+  ['ch x','sh x + C',''],
+  ['1/√(1−x²)','arcsin x + C','|x|<1'],
+  ['1/(1+x²)','arctan x + C',''],
+  ['ln x','x·ln x − x + C','x>0'],
+  ['f\'(x)/f(x)','ln|f(x)| + C','f≠0'],
+];
+document.getElementById('prim-table').innerHTML=primData.map(([f,F,c])=>
+  `<tr><td>${f}</td><td style="color:var(--g3)">${F}</td><td style="color:var(--mut);font-size:12px">${c}</td></tr>`
+).join('');
+
+// ═══ COMP DERIV ══════════════════════════════════
+let compF='exp',compG='x2';
+const compData={
+  exp:{f:x=>Math.exp(x),df:x=>Math.exp(x),name:'eˣ',dname:'eˣ'},
+  ln:{f:x=>x>0?Math.log(x):NaN,df:x=>x>0?1/x:NaN,name:'ln x',dname:'1/x'},
+  sin:{f:x=>Math.sin(x),df:x=>Math.cos(x),name:'sin x',dname:'cos x'},
+  x2:{f:x=>x*x,df:x=>2*x,name:'x²',dname:'2x'},
+  sqrt:{f:x=>x>=0?Math.sqrt(x):NaN,df:x=>x>0?1/(2*Math.sqrt(x)):NaN,name:'√x',dname:'1/(2√x)'},
+  x3:{f:x=>x*x*x,df:x=>3*x*x,name:'x³',dname:'3x²'},
+  cos:{f:x=>Math.cos(x),df:x=>-Math.sin(x),name:'cos x',dname:'−sin x'},
+};
+function selCompF(btn,f){document.querySelectorAll('#comp-f-pills .pp').forEach(b=>b.classList.remove('on'));btn.classList.add('on');compF=f;updComp();}
+function selCompG(btn,g){document.querySelectorAll('#comp-g-pills .pp').forEach(b=>b.classList.remove('on'));btn.classList.add('on');compG=g;updComp();}
+function updComp(){
+  const F=compData[compF],G=compData[compG];
+  document.getElementById('comp-formula').innerHTML=
+    `f∘g = ${F.name}(${G.name})\n(f∘g)' = g'·(f'∘g)\n     = ${G.dname} · ${F.dname}(${G.name})`;
+  const cvs=document.getElementById('comp-canvas');
+  cvs.width=cvs.offsetWidth||320;
+  const ctx=cvs.getContext('2d');
+  const W=cvs.width,H=260,cx=W/2,cy=H/2,sx=50,sy=40;
+  drawAxes(ctx,W,H,cx,cy,sx,sy);
+  plotFn(ctx,x=>F.f(G.f(x)),cx,cy,sx,sy,W,'rgba(90,171,58,0.9)',2);
+  plotFn(ctx,x=>{const gx=G.f(x),gg=G.df(x),ff=F.df(gx);return isFinite(gx)&&isFinite(gg)&&isFinite(ff)?gg*ff:NaN;},cx,cy,sx,sy,W,'rgba(232,160,32,0.8)',1.8);
+  ctx.font='9px Fira Code';ctx.fillStyle='rgba(90,171,58,0.6)';ctx.fillText('f∘g',10,14);
+  ctx.fillStyle='rgba(232,160,32,0.6)';ctx.fillText('(f∘g)\'',10,26);
+}
+
+// ═══ TAUX D'ACCROISSEMENT ════════════════════════
+let taFn='sin';
+function selTA(btn,fn){document.querySelectorAll('#ta-pills .pp').forEach(b=>b.classList.remove('on'));btn.classList.add('on');taFn=fn;updTA();}
+function updTA(){
+  const a=parseFloat(document.getElementById('ta-a').value);
+  const hexp=parseInt(document.getElementById('ta-h').value);
+  const h=Math.pow(10,hexp/10);
+  document.getElementById('ta-av').textContent=fmt2(a);
+  document.getElementById('ta-hv').textContent=h.toFixed(4);
+  const fn=FN[taFn];
+  const fa=fn.f(a),fah=fn.f(a+h),ta=(fah-fa)/h,exact=fn.df(a);
+  document.getElementById('ta-result').innerHTML=
+    `[f(a+h)−f(a)]/h = [${fmt(fah)}−${fmt(fa)}] / ${fmt(h,4)} = ${fmt(ta,6)}\nf'(a) exact = ${fmt(exact,6)}\nErreur : ${fmt(Math.abs(ta-exact),6)}`;
+  const cvs=document.getElementById('ta-canvas');
+  cvs.width=cvs.offsetWidth||600;
+  const ctx=cvs.getContext('2d');
+  const W=cvs.width,H=240,cx=W/2,cy=H/2,sx=60,sy=55;
+  drawAxes(ctx,W,H,cx,cy,sx,sy);
+  plotFn(ctx,fn.f,cx,cy,sx,sy,W,'rgba(90,171,58,0.85)',2);
+  if(isFinite(fa)&&isFinite(fah)){
+    const px=cx+a*sx,py=cy-fa*sy,px2=cx+(a+h)*sx,py2=cy-fah*sy;
+    // secant
+    ctx.strokeStyle='rgba(232,160,32,0.8)';ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
+    const slope=(fah-fa)/h;
+    ctx.beginPath();ctx.moveTo(0,cy-fa*sy+slope*(cx)*sx/sx);ctx.lineTo(W,cy-fa*sy-slope*(W-cx-a*sx));ctx.stroke();ctx.setLineDash([]);
+    // exact tangent
+    const ed=fn.df(a);
+    ctx.strokeStyle='rgba(224,90,106,0.7)';ctx.lineWidth=1.5;ctx.setLineDash([6,3]);
+    ctx.beginPath();ctx.moveTo(0,cy-(fa+ed*(0-cx/sx-a))*sy);ctx.lineTo(W,cy-(fa+ed*(W/sx-cx/sx-a))*sy);ctx.stroke();ctx.setLineDash([]);
+    // points
+    ctx.fillStyle='var(--green)';ctx.beginPath();ctx.arc(px,py,4,0,2*PI);ctx.fill();
+    ctx.fillStyle='var(--amber)';ctx.beginPath();ctx.arc(px2,py2,4,0,2*PI);ctx.fill();
+    // h marker
+    ctx.strokeStyle='rgba(90,171,58,0.4)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(px,cy+20);ctx.lineTo(px2,cy+20);ctx.stroke();
+    ctx.font='9px Fira Code';ctx.fillStyle='rgba(90,171,58,0.5)';ctx.textAlign='center';
+    ctx.fillText(`h=${fmt(h,4)}`,px+(px2-px)/2,cy+32);
+  }
+}
+
+// ═══ IPP ═════════════════════════════════════════
+const ippEx=[
+  {
+    label:'∫x·eˣ dx',
+    u:'u = x', dv:"v' = eˣ",
+    du:"u' = 1", v:'v = eˣ',
+    result:'∫x·eˣ dx = x·eˣ − ∫eˣ dx = x·eˣ − eˣ + C = eˣ(x−1) + C',
+    steps:[
+      {n:'IPP',t:"∫u·v' = [u·v] − ∫u'·v"},
+      {n:'Choix',t:'u = x, v\' = eˣ ⟹ u\' = 1, v = eˣ'},
+      {n:'Applic.',t:'∫x·eˣ dx = [x·eˣ] − ∫1·eˣ dx = x·eˣ − eˣ + C'},
+      {n:'Résultat',t:'= eˣ(x − 1) + C ✓'},
+    ]
+  },
+  {
+    label:'∫x·sin x dx',
+    u:'u = x', dv:"v' = sin x",
+    du:"u' = 1", v:'v = −cos x',
+    result:'∫x·sin x dx = −x·cos x + ∫cos x dx = −x·cos x + sin x + C',
+    steps:[
+      {n:'Choix',t:"u = x, v' = sin x ⟹ u' = 1, v = −cos x"},
+      {n:'Applic.',t:'∫x sin x dx = [−x cos x] − ∫(−cos x) dx = −x cos x + sin x + C'},
+    ]
+  },
+  {
+    label:'∫ln x dx',
+    u:'u = ln x', dv:"v' = 1",
+    du:"u' = 1/x", v:'v = x',
+    result:'∫ln x dx = x·ln x − ∫1 dx = x·ln x − x + C = x(ln x − 1) + C',
+    steps:[
+      {n:'Astuce',t:"Écrire ln x = ln x · 1, poser u = ln x, v' = 1"},
+      {n:'Dérivées',t:"u' = 1/x, v = x"},
+      {n:'Résultat',t:'∫ln x dx = x·ln x − ∫(1/x)·x dx = x·ln x − x + C'},
+    ]
+  },
+  {
+    label:'∫x·ln x dx',
+    u:'u = ln x', dv:"v' = x",
+    du:"u' = 1/x", v:'v = x²/2',
+    result:'∫x ln x dx = (x²/2)ln x − ∫(x²/2)(1/x)dx = (x²/2)ln x − x²/4 + C',
+    steps:[
+      {n:'Choix',t:"u = ln x, v' = x ⟹ u' = 1/x, v = x²/2"},
+      {n:'IPP',t:'∫x ln x dx = (x²/2)ln x − ∫(x/2)dx = (x²/2)ln x − x²/4 + C'},
+    ]
+  },
+  {
+    label:'∫eˣ·cos x dx',
+    u:'u = eˣ', dv:"v' = cos x",
+    du:"u' = eˣ", v:'v = sin x',
+    result:'I = eˣsin x − ∫eˣ sin x dx = eˣsin x + eˣcos x − I ⟹ I = eˣ(sin x+cos x)/2 + C',
+    steps:[
+      {n:'IPP 1',t:'I = eˣ sin x − ∫eˣ sin x dx'},
+      {n:'IPP 2',t:'∫eˣ sin x dx = −eˣ cos x + ∫eˣ cos x dx = −eˣ cos x + I'},
+      {n:'Équation',t:'I = eˣ sin x − (−eˣ cos x + I) = eˣ sin x + eˣ cos x − I'},
+      {n:'Résultat',t:'2I = eˣ(sin x + cos x) ⟹ I = eˣ(sin x + cos x)/2 + C'},
+    ]
+  }
+];
+function selIPP(btn,i){
+  document.querySelectorAll('#ipp-pills .pp').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  const ex=ippEx[i];
+  document.getElementById('ipp-out').innerHTML=
+    `<strong style="color:var(--amber)">${ex.label}</strong>\n\nPose : ${ex.u} &nbsp;—&nbsp; ${ex.dv}\n      ${ex.du} &nbsp;—&nbsp; ${ex.v}\n\n${ex.result}`;
+  const steps=ex.steps.map(s=>`<div class="ss"><span class="sn2">${s.n}</span><span style="font-size:13px">${s.t}</span></div>`).join('');
+  document.getElementById('ipp-steps').innerHTML=`<div class="sb"><div class="st">Détail étapes</div>${steps}</div>`;
+}
+selIPP(document.querySelector('#ipp-pills .pp'),0);
+
+// ═══ INTÉGRALE VISUALISATION ═════════════════════
+let intFn='sin';
+const intFns={
+  sin:{f:x=>Math.sin(x),F:x=>-Math.cos(x),name:'sin x',Fname:'−cos x'},
+  x2:{f:x=>x*x,F:x=>x*x*x/3,name:'x²',Fname:'x³/3'},
+  exp:{f:x=>Math.exp(x),F:x=>Math.exp(x),name:'eˣ',Fname:'eˣ'},
+  cos:{f:x=>Math.cos(x),F:x=>Math.sin(x),name:'cos x',Fname:'sin x'},
+  x3:{f:x=>x*x*x-x,F:x=>x*x*x*x/4-x*x/2,name:'x³−x',Fname:'x⁴/4−x²/2'},
+};
+function selInt(btn,fn){document.querySelectorAll('#int-pills .pp').forEach(b=>b.classList.remove('on'));btn.classList.add('on');intFn=fn;updInt();}
+function updInt(){
+  const a=parseFloat(document.getElementById('int-a').value);
+  const b=parseFloat(document.getElementById('int-b').value);
+  document.getElementById('int-av').textContent=fmt2(a);
+  document.getElementById('int-bv').textContent=fmt2(b);
+  const fn=intFns[intFn];
+  const Fb=fn.F(b),Fa=fn.F(a),val=Fb-Fa;
+  document.getElementById('int-result').innerHTML=
+    `∫ₐᵇ ${fn.name} dx = [${fn.Fname}]ₐᵇ\n= F(${fmt2(b)}) − F(${fmt2(a)})\n= ${fmt(Fb)} − ${fmt(Fa)}\n= ${fmt(val)}`;
+  // draw
+  const cvs=document.getElementById('int-canvas');
+  cvs.width=cvs.offsetWidth||320;
+  const ctx=cvs.getContext('2d');
+  const W=cvs.width,H=240,cx=W/2+20,cy=H*0.6,sx=45,sy=50;
+  drawAxes(ctx,W,H,cx,cy,sx,sy);
+  // fill area
+  const pa=Math.min(a,b),pb=Math.max(a,b);
+  ctx.beginPath();
+  ctx.moveTo(cx+pa*sx,cy);
+  for(let px=cx+pa*sx;px<=cx+pb*sx;px++){
+    const x=(px-cx)/sx,y=fn.f(x);
+    if(isFinite(y)) ctx.lineTo(px,cy-y*sy);
+  }
+  ctx.lineTo(cx+pb*sx,cy);ctx.closePath();
+  ctx.fillStyle='rgba(90,171,58,0.18)';ctx.fill();
+  ctx.strokeStyle='rgba(90,171,58,0.4)';ctx.lineWidth=1;ctx.stroke();
+  // curve
+  plotFn(ctx,fn.f,cx,cy,sx,sy,W,'rgba(90,171,58,0.9)',2);
+  // a,b markers
+  [a,b].forEach(v=>{
+    ctx.strokeStyle='rgba(232,160,32,0.7)';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.moveTo(cx+v*sx,0);ctx.lineTo(cx+v*sx,H);ctx.stroke();ctx.setLineDash([]);
+  });
+}
+
+// ═══ EDO 1er ordre ═══════════════════════════════
+function updEdo(){
+  const a=parseFloat(document.getElementById('edo-a').value);
+  const b=parseFloat(document.getElementById('edo-b').value);
+  const y0=parseFloat(document.getElementById('edo-y0').value);
+  document.getElementById('edo-av').textContent=fmt2(a);
+  document.getElementById('edo-bv').textContent=fmt2(b);
+  document.getElementById('edo-y0v').textContent=fmt2(y0);
+  const bsura=Math.abs(a)>0.001?b/a:b;
+  const C=y0-bsura;
+  document.getElementById('edo-formula').innerHTML=
+    a===0?`y' = ${fmt2(b)}\nSol. : y(x) = ${fmt2(b)}x + C\nAvec y(0)=${fmt2(y0)} : y = ${fmt2(b)}x + ${fmt2(y0)}`
+    :`y' + ${fmt2(a)}y = ${fmt2(b)}\nSol. homogène : Ce^{−${fmt2(a)}x}\nSol. part. : ${fmt2(bsura)}\nSol. générale : y = Ce^{−${fmt2(a)}x} + ${fmt2(bsura)}\nAvec y(0)=${fmt2(y0)} : C=${fmt2(C)}\n→ y(x) = ${fmt2(C)}e^{−${fmt2(a)}x} + ${fmt2(bsura)}`;
+  // draw
+  const cvs=document.getElementById('edo-canvas');
+  cvs.width=cvs.offsetWidth||340;
+  const ctx=cvs.getContext('2d');
+  const W=cvs.width,H=300,cx=20,cy=H/2,sx=50,sy=50;
+  ctx.clearRect(0,0,W,H);
+  // axes
+  ctx.strokeStyle='rgba(90,171,58,0.2)';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(W,cy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,0);ctx.lineTo(cx,H);ctx.stroke();
+  // direction field
+  ctx.strokeStyle='rgba(90,171,58,0.25)';ctx.lineWidth=1;
+  const step=sx/2;
+  for(let xi=cx%step;xi<W;xi+=step){
+    for(let yi=H%step;yi<H;yi+=step){
+      const x=(xi-cx)/sx,y=(cy-yi)/sy;
+      const slope=-a*y+b;
+      if(!isFinite(slope)||Math.abs(slope)>20)continue;
+      const len=step*0.35,ang=Math.atan(slope*sy/sx);
+      ctx.beginPath();ctx.moveTo(xi-len*Math.cos(ang),yi+len*Math.sin(ang));ctx.lineTo(xi+len*Math.cos(ang),yi-len*Math.sin(ang));ctx.stroke();
+    }
+  }
+  // solution curve
+  ctx.strokeStyle='var(--green)';ctx.lineWidth=2.5;ctx.beginPath();
+  let started=false;
+  for(let xi=cx;xi<W;xi++){
+    const x=(xi-cx)/sx,y=Math.abs(a)<0.001?b*x+y0:C*Math.exp(-a*x)+bsura;
+    if(!isFinite(y)||Math.abs(y)>10){started=false;continue;}
+    const py=cy-y*sy;
+    started?(ctx.lineTo(xi,py)):(ctx.moveTo(xi,py),started=true);
+  }
+  ctx.stroke();
+  // y0 point
+  ctx.fillStyle='var(--amber)';ctx.beginPath();ctx.arc(cx,cy-y0*sy,5,0,2*PI);ctx.fill();
+}
+
+// ═══ EDO 2e ordre ════════════════════════════════
+let edo2Mode='overdamp';
+function selEdo2(btn,m){
+  document.querySelectorAll('#edo2-pills .pp').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');edo2Mode=m;
+  // preset a,b
+  if(m==='overdamp'){document.getElementById('edo2-a').value=3;document.getElementById('edo2-b').value=2;}
+  else if(m==='crit'){document.getElementById('edo2-a').value=2;document.getElementById('edo2-b').value=1;}
+  else{document.getElementById('edo2-a').value=1;document.getElementById('edo2-b').value=4;}
+  updEdo2();
+}
+function updEdo2(){
+  const a=parseFloat(document.getElementById('edo2-a').value);
+  const b=parseFloat(document.getElementById('edo2-b').value);
+  document.getElementById('edo2-av').textContent=fmt2(a);
+  document.getElementById('edo2-bv').textContent=fmt2(b);
+  const D=a*a-4*b;
+  let info='';
+  if(D>0.001){const r1=(-a+Math.sqrt(D))/2,r2=(-a-Math.sqrt(D))/2;info=`Δ = ${fmt2(D)} > 0 : deux racines réelles\nr₁ = ${fmt2(r1)}, r₂ = ${fmt2(r2)}\ny = C₁e^{${fmt2(r1)}x} + C₂e^{${fmt2(r2)}x}`;}
+  else if(Math.abs(D)<0.001){const r=-a/2;info=`Δ = 0 : racine double r = ${fmt2(r)}\ny = (C₁ + C₂x)e^{${fmt2(r)}x}`;}
+  else{const alpha=-a/2,beta=Math.sqrt(-D)/2;info=`Δ = ${fmt2(D)} < 0 : racines complexes\nα = ${fmt2(alpha)}, β = ${fmt2(beta)}\ny = e^{${fmt2(alpha)}x}(C₁cos(${fmt2(beta)}x)+C₂sin(${fmt2(beta)}x))`;}
+  document.getElementById('edo2-formula').textContent=`y'' + ${fmt2(a)}y' + ${fmt2(b)}y = 0\n\n${info}`;
+  // draw solutions
+  const cvs=document.getElementById('edo2-canvas');
+  cvs.width=cvs.offsetWidth||340;
+  const ctx=cvs.getContext('2d');
+  const W=cvs.width,H=280,cx=20,cy=H/2,sx=45,sy=55;
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(90,171,58,0.2)';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(W,cy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,0);ctx.lineTo(cx,H);ctx.stroke();
+  // draw multiple solutions with diff ICs
+  const ics=[[1,0],[0,1],[-1,0],[0.5,-1]];
+  const colors=['rgba(90,171,58,0.9)','rgba(232,160,32,0.8)','rgba(74,154,187,0.8)','rgba(224,90,106,0.7)'];
+  ics.forEach(([y0,dy0],ci)=>{
+    ctx.strokeStyle=colors[ci];ctx.lineWidth=2;ctx.beginPath();
+    let prev=null,started=false;
+    for(let xi=cx;xi<W;xi+=1){
+      const x=(xi-cx)/sx;
+      let y;
+      if(D>0.001){const r1=(-a+Math.sqrt(D))/2,r2=(-a-Math.sqrt(D))/2;const C2=(dy0-r1*y0)/(r2-r1);const C1=y0-C2;y=C1*Math.exp(r1*x)+C2*Math.exp(r2*x);}
+      else if(Math.abs(D)<0.001){const r=-a/2;const C1=y0;const C2=dy0-r*y0;y=(C1+C2*x)*Math.exp(r*x);}
+      else{const alpha=-a/2,beta=Math.sqrt(-D)/2;const C1=y0;const C2=(dy0-alpha*y0)/beta;y=Math.exp(alpha*x)*(C1*Math.cos(beta*x)+C2*Math.sin(beta*x));}
+      if(!isFinite(y)||Math.abs(y)>12){started=false;continue;}
+      const py=cy-y*sy;
+      started?(ctx.lineTo(xi,py)):(ctx.moveTo(xi,py),started=true);
+    }
+    ctx.stroke();
+  });
+}
+
+// ═══ QCM ═════════════════════════════════════════
+const bank=[
+  {q:"La dérivée de f(x) = eˣ·sin x est :",opts:["eˣ·sin x","eˣ(sin x + cos x)","eˣ·cos x","eˣ(sin x − cos x)"],ans:1,fb:"Règle du produit : (eˣ sin x)' = eˣ sin x + eˣ cos x = eˣ(sin x + cos x)."},
+  {q:"∫sin x dx est égal à :",opts:["cos x + C","−cos x + C","sin²x/2 + C","−sin²x + C"],ans:1,fb:"La primitive de sin x est −cos x + C, car (−cos x)' = sin x."},
+  {q:"La dérivée de ln(x²+1) est :",opts:["1/(x²+1)","2x/(x²+1)","2x·ln(x²+1)","x/(x²+1)"],ans:1,fb:"Dérivée de ln(u) : u'/u = 2x/(x²+1). Règle de la chaîne."},
+  {q:"L'équation différentielle y' = y a pour solution générale :",opts:["y = Cx²","y = ln(Cx)","y = Ce^x","y = C/x"],ans:2,fb:"y'/y = 1 ⟹ d(ln y) = dx ⟹ ln|y| = x+K ⟹ y = Ce^x."},
+  {q:"∫(1/x) dx vaut :",opts:["1/x² + C","−1/x + C","ln x + C","ln|x| + C"],ans:3,fb:"∫(1/x)dx = ln|x| + C (valable pour x≠0, avec la valeur absolue)."},
+  {q:"La dérivée de arctan x est :",opts:["1/√(1−x²)","1/(1+x²)","arctan x","1/(x²−1)"],ans:1,fb:"(arctan x)' = 1/(1+x²). À ne pas confondre avec (arcsin x)' = 1/√(1−x²)."},
+  {q:"∫eˣcos x dx vaut (méthode IPP double) :",opts:["eˣsin x + C","eˣcos x + C","eˣ(sin x + cos x)/2 + C","eˣ(sin x − cos x)/2 + C"],ans:2,fb:"IPP double : I = eˣsin x + eˣcos x − I ⟹ 2I = eˣ(sin x + cos x) ⟹ I = eˣ(sin x+cos x)/2."},
+  {q:"La solution de y'' − y = 0 avec y(0)=1, y'(0)=0 est :",opts:["eˣ","(eˣ+e⁻ˣ)/2 = ch x","sin x","cos x"],ans:1,fb:"Éq. caract. r²−1=0 ⟹ r=±1, y=C₁eˣ+C₂e⁻ˣ. y(0)=C₁+C₂=1, y'(0)=C₁−C₂=0 ⟹ C₁=C₂=1/2."},
+  {q:"La formule de Leibniz pour (fg)'' est :",opts:["f''g + fg''","f''g + 2f'g' + fg''","f''g + f'g'","2f''g + fg''"],ans:1,fb:"(fg)'' = C(2,0)f''g + C(2,1)f'g' + C(2,2)fg'' = f''g + 2f'g' + fg''."},
+  {q:"∫₀^π sin x dx vaut :",opts:["0","1","2","π"],ans:2,fb:"[−cos x]₀^π = −cos π − (−cos 0) = −(−1)+1 = 2."},
+  {q:"La dérivée de x↦xⁿ (n entier, x>0) est :",opts:["nxⁿ","xⁿ⁻¹","nxⁿ⁻¹","(n−1)xⁿ"],ans:2,fb:"La dérivée de xⁿ est nxⁿ⁻¹. Règle de la puissance."},
+  {q:"Pour résoudre ∫x·eˣdx par IPP, on pose :",opts:["u=eˣ, v'=x","u=x, v'=eˣ","u=x², v'=eˣ","u=eˣ, v'=eˣ"],ans:1,fb:"On choisit u=x (donc u'=1) et v'=eˣ (donc v=eˣ) pour simplifier l'intégrale résultante."},
+  {q:"La dérivée de (f/g)' est :",opts:["f'/g'","f'g − fg'","(f'g − fg')/g²","f'/g"],ans:2,fb:"Règle du quotient : (f/g)' = (f'g − fg')/g²."},
+  {q:"ch²x − sh²x vaut :",opts:["0","ch(2x)","1","−1"],ans:2,fb:"Identité hyperbolique fondamentale : ch²x − sh²x = 1 (analogue à cos²+sin²=1)."},
+  {q:"L'équation y'' + 4y = 0 a pour solution générale :",opts:["C₁e^{2x}+C₂e^{-2x}","C₁cos(2x)+C₂sin(2x)","(C₁+C₂x)e^{2x}","Ce^{4x}"],ans:1,fb:"Δ = 0−16 < 0, racines ±2i, donc y = e⁰ˣ(C₁cos 2x + C₂sin 2x) = C₁cos 2x + C₂sin 2x."},
+  {q:"eˣ ≥ 1+x pour tout x∈ℝ car :",opts:["La fonction est croissante","f(x)=eˣ−(1+x) est convexe avec f(0)=0","eˣ est bornée","La dérivée est nulle en 0"],ans:1,fb:"f(0)=0, f'(0)=0 et f''(x)=eˣ>0 (convexe) ⟹ le minimum est 0 ⟹ f(x)≥0 pour tout x."},
+  {q:"La dérivée de arcsin x est :",opts:["1/(1+x²)","−1/√(1−x²)","1/√(1−x²)","arccos x"],ans:2,fb:"(arcsin x)' = 1/√(1−x²) pour |x|<1. S'obtient par la formule de dérivée de la réciproque."},
+  {q:"∫ln x dx vaut :",opts:["1/x + C","x/ln x + C","x(ln x−1) + C","ln²x/2 + C"],ans:2,fb:"IPP : u=ln x, v'=1 ⟹ ∫ln x dx = x·ln x − ∫(1/x)·x dx = x·ln x − x + C = x(ln x−1)+C."},
+  {q:"Pour y'' + 2y' + y = 0, le discriminant est Δ = 0, donc la solution est :",opts:["Ce^{−x}","(C₁+C₂x)e^{−x}","C₁cos x+C₂sin x","C₁e^x+C₂e^{−x}"],ans:1,fb:"r²+2r+1=(r+1)²=0, racine double r=−1. Solution : y=(C₁+C₂x)e^{−x}."},
+  {q:"La dérivée de f∘g vaut :",opts:["f'∘g","g'·f'","g'·(f'∘g)","f'·g'∘f"],ans:2,fb:"Règle de la chaîne : (f∘g)'(x) = g'(x)·f'(g(x))."},
+  {q:"sh x = (eˣ−e⁻ˣ)/2 est une fonction :",opts:["Paire","Impaire","Ni paire ni impaire","Bornée"],ans:1,fb:"sh(−x)=(e^{−x}−eˣ)/2=−(eˣ−e^{−x})/2=−sh x. Donc sh est impaire."},
+  {q:"La solution particulière de y' + y = eˣ est de la forme :",opts:["Aeˣ","Axeˣ","Acos x+Bsin x","A"],ans:0,fb:"λ=1 n'est pas racine de l'homogène (r+1=0 ⟹ r=−1≠1), donc on cherche y_p=Ae^x."},
+  {q:"∫₀^1 x² dx vaut :",opts:["1/2","1/3","2/3","1"],ans:1,fb:"[x³/3]₀¹ = 1/3 − 0 = 1/3."},
+  {q:"La dérivée de e^{−x²} est :",opts:["−e^{−x²}","−2x·e^{−x²}","2x·e^{−x²}","e^{−x²}/(−x²)"],ans:1,fb:"Règle de la chaîne : (e^{u})' = u'·e^{u} avec u=−x², u'=−2x. Donc (e^{−x²})' = −2x·e^{−x²}."},
+  {q:"La méthode de variation de la constante consiste à :",opts:["Chercher C constant","Remplacer C par C(x) dans la sol. homogène","Dériver deux fois","Intégrer le second membre"],ans:1,fb:"On part de la sol. homogène y_h=Ce^{−A(x)}, on pose C=C(x) et on résout C'(x) pour trouver une solution particulière."},
+];
+
+let cQs=[],qI=0,sco=0,qA=[];
+let chV=false,chR=false,chS=0,chT=null;
+function shuf(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function newQ(){cQs=shuf(bank).slice(0,8);qI=0;sco=0;qA=new Array(8).fill(null);clearInterval(chT);chR=false;chS=0;updCh();if(chV)startCh();rQ();}
+function rQ(){
+  const q=cQs[qI],d=qA[qI];
+  const p=Math.round(qI/cQs.length*100);
+  document.getElementById('qcont').innerHTML=`
+    <div style="display:flex;justify-content:space-between;font-family:var(--fm);font-size:11px;color:var(--mut);margin-bottom:.4rem"><span>Question ${qI+1} / ${cQs.length}</span><span>Score : <span class="sc">${sco}</span></span></div>
+    <div class="qpb"><div class="qpf" style="width:${p}%"></div></div>
+    <div class="qq">${q.q}</div>
+    <div class="qopts">${q.opts.map((o,i)=>`<button class="qo${d!==null?(i===q.ans?' ok':(i===d?' ko':'')):''}
+      " onclick="aQ(${i})" ${d!==null?'disabled':''}><span class="ol">${String.fromCharCode(65+i)}</span>${o}</button>`).join('')}</div>
+    <div class="qfb ${d!==null?'show':''}${d===null?'':d===q.ans?' ok':' ko'}">${d!==null?(d===q.ans?'✓ Correct ! ':'✗ Incorrect — ')+q.fb:''}</div>
+    <div class="qnav">
+      ${qI>0?'<button class="bs" onclick="nQ(-1)">← Préc.</button>':''}
+      ${qI<cQs.length-1?`<button class="bp" onclick="nQ(1)">Suivant →</button>`:`<button class="bp" onclick="showR()">Résultats</button>`}
+    </div>`;
+}
+function aQ(i){if(qA[qI]!==null)return;qA[qI]=i;if(i===cQs[qI].ans)sco++;rQ();}
+function nQ(d){qI=Math.max(0,Math.min(cQs.length-1,qI+d));rQ();}
+function showR(){
+  clearInterval(chT);chR=false;
+  const p=Math.round(sco/cQs.length*100);
+  const m=p>=80?'Excellent !':p>=60?'Bon résultat !':'Révisez et réessayez.';
+  const t=chV?`<div style="font-family:var(--fm);font-size:13px;color:var(--mut);margin-top:.4rem">Temps : ${fmtT(chS)}</div>`:'';
+  document.getElementById('qcont').innerHTML=`<div class="qfin">
+    <div style="font-family:var(--fm);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);margin-bottom:1rem">Résultat</div>
+    <div class="big">${sco} / ${cQs.length}</div>
+    <div style="font-size:1rem;color:var(--mut);margin-top:.4rem">${p}%</div>
+    ${t}<p style="color:var(--mut);font-size:13px;margin-top:.5rem">${m}</p>
+    <div style="display:flex;gap:.6rem;justify-content:center;margin-top:2rem;flex-wrap:wrap">
+      <button class="bs" onclick="newQ()">↻ Nouveau QCM</button>
+      <button class="bp" onclick="go('fonctions',document.querySelector('nav button'))">Revoir le cours</button>
+    </div></div>`;
+}
+function togCh(){
+  chV=!chV;
+  const d=document.getElementById('chro'),b=document.getElementById('ch-btn'),p=document.getElementById('ch-pau');
+  if(chV){d.classList.add('show');b.classList.add('on');p.style.display='inline-block';clearInterval(chT);chS=0;updCh();startCh();}
+  else{d.classList.remove('show');b.classList.remove('on');p.style.display='none';clearInterval(chT);chR=false;}
+}
+function pCh(){const p=document.getElementById('ch-pau');if(chR){clearInterval(chT);chR=false;p.textContent='▶ Reprendre';}else{startCh();p.textContent='⏸ Pause';}}
+function startCh(){chR=true;chT=setInterval(()=>{chS++;updCh();},1000);}
+function fmtT(s){return`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;}
+function updCh(){const d=document.getElementById('chro');if(!d)return;d.textContent=fmtT(chS);d.classList.toggle('ww',chS>=180);}
+
+// ═══ INIT ════════════════════════════════════════
+window.addEventListener('load',()=>{
+  updFn();
+  updComp();
+  updTA();
+  selIPP(document.querySelector('#ipp-pills .pp'),0);
+  updInt();
+  updEdo();
+  updEdo2();
+  newQ();
+});
+window.addEventListener('resize',()=>{
+  updFn();updComp();updTA();updInt();updEdo();updEdo2();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Techniques fondamentales</title>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <nav>
+      <span class="nav-label">MPSI · MP2I</span>
+      <button class="nav-btn active" onclick="goTo('intro')">01 Intro</button>
+      <button class="nav-btn" onclick="goTo('fonctions')">02 Fonctions</button>
+      <button class="nav-btn" onclick="goTo('derivees')">03 Dérivées</button>
+      <button class="nav-btn" onclick="goTo('primitives')">04 Primitives</button>
+      <button class="nav-btn" onclick="goTo('eqdiff')">05 Éq. diff.</button>
+      <button class="nav-btn" onclick="goTo('entrainer')">06 S'entraîner</button>
+    </nav>
+  </header>
+  <main>
+    <section id="intro" class="page active">
+      <div class="badge-prog"><a href="https://prepas.org/ups.php?document=69" target="_blank" rel="noopener noreferrer">Programme officiel</a> · MPSI / MP2I · Pages 10–11</div>
+      <h1>Techniques fondamentales<br>de <em>calcul différentiel et intégral</em></h1>
+      <p class="subtitle">Premier semestre · Section 4 du <a href="https://prepas.org/ups.php?document=69" target="_blank" rel="noopener noreferrer">programme officiel</a></p>
+      <div class="warn-box">
+        <strong>Point de vue adopté</strong> — Cette section est <strong>pratique</strong> : il s'agit, en prenant appui sur les acquis du lycée, de mettre en œuvre les techniques de base de l'analyse. La mise en place rigoureuse des notions fait l'objet de sections ultérieures.
+      </div>
+
+      <h2>Objectifs de formation</h2>
+      <div class="step"><div class="step-num">1</div><div class="step-body"><strong>Fonctions classiques</strong><p>Manipulation des fonctions exp, ln, puissances, trigo, hyperboliques, trigo réciproques — dérivées, variations, graphes.</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><strong>Calcul de dérivées et de primitives</strong><p>Maîtrise des règles de calcul : produit, quotient, composée, réciproque.</p></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><strong>Intégration par parties et changement de variable</strong><p>Mise en pratique sur des exemples simples.</p></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><strong>Équations différentielles linéaires</strong><p>Ordre 1 et ordre 2 à coefficients constants. Applications aux autres disciplines scientifiques.</p></div></div>
+
+      <h2>Architecture du chapitre</h2>
+      <div class="card">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <div style="border-left:3px solid #534AB7;padding-left:.75rem">
+            <p style="font-size:13px;font-weight:500;color:#3C3489;margin-bottom:.25rem">Partie A</p>
+            <p style="font-size:14px">Fonctions d'une variable réelle à valeurs réelles ou complexes</p>
+          </div>
+        <div style="border-left:3px solid #1D9E75;padding-left:.75rem">
+          <p style="font-size:13px;font-weight:500;color:#0F6E56;margin-bottom:.25rem">Partie B</p>
+          <p style="font-size:14px">Primitives et équations différentielles linéaires</p>
+        </div>
+      </div>
+
+      <h2>Ressources Écosystème</h2>
+      <div class="card">
+        <p class="subtitle">Scannez les QR code pour accéder à l'application</p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1.5rem; margin-top: 1rem;">
+          <div class="card" style="text-align: center; padding: 1rem;">
+            <p style="font-weight: 600; font-size: 13px; margin-bottom: 10px;"><a href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" target="_blank" rel="noopener noreferrer">Parents — 15 min</a></p>
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&color=4a8eff&bgcolor=07090f&data=https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" alt="QR Parents">
+          </div>
+          <div class="card" style="text-align: center; padding: 1rem;">
+            <p style="font-weight: 600; font-size: 13px; margin-bottom: 10px;"><a href="https://forms.gle/JEVVRr9GfTMru5mM8" target="_blank" rel="noopener noreferrer">Google Forms</a></p>
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&color=4a8eff&bgcolor=07090f&data=https://forms.gle/JEVVRr9GfTMru5mM8" alt="QR Form">
+          </div>
+        </div>
+      </div>
+      
+      
+      <p style="margin-top:1.5rem;font-size:14px;color:var(--color-text-secondary)">Naviguez entre les sections à l'aide du menu. Chaque section contient le cours, des outils interactifs et des exemples.</p>
+    </section>
+
+    
+
+    <section id="fonctions" class="page">
+      <h1>Fonctions usuelles</h1>
+      <p class="subtitle">Partie A · Corpus étendu des fonctions classiques</p>
+
+      <div class="tab-bar">
+        <button class="tab active" onclick="openTab('fonctions','gen')">Généralités</button>
+        <button class="tab" onclick="openTab('fonctions','exp-ln')">exp · ln · puissances</button>
+        <button class="tab" onclick="openTab('fonctions','trigo')">Trigo réciproques</button>
+        <button class="tab" onclick="openTab('fonctions','hyp')">Hyperboliques</button>
+        <button class="tab" onclick="openTab('fonctions','visu')">Visualisation</button>
+      </div>
+
+      <div id="gen-content" class="tab-content active">
+        <h2>Généralités sur les fonctions</h2>
+        <div class="card">
+          <h3>Transformations graphiques</h3>
+          <p>Connaître le graphe de f permet de déduire ceux de :</p>
+          <table>
+            <tr><th>Transformation</th><th>Effet géométrique</th></tr>
+            <tr><td>x ↦ f(x + a)</td><td>translation horizontale de −a</td></tr>
+            <tr><td>x ↦ f(ax)</td><td>homothétie horizontale de rapport 1/a</td></tr>
+            <tr><td>x ↦ f(x) + b</td><td>translation verticale de +b</td></tr>
+            <tr><td>x ↦ −f(x)</td><td>symétrie par rapport à l'axe des x</td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Parité, imparité, périodicité</h3>
+          <p style="font-size:14px"><strong>Paire :</strong> f(−x) = f(x) → graphe symétrique par rapport à l'axe Oy.</p>
+          <p style="font-size:14px"><strong>Impaire :</strong> f(−x) = −f(x) → graphe symétrique par rapport à l'origine.</p>
+          <p style="font-size:14px"><strong>T-périodique :</strong> ∀x, f(x+T) = f(x) → étude réduite à un intervalle de longueur T.</p>
+        <div class="warn-box" style="margin-top:.75rem">Utiliser ces propriétés pour <strong>réduire le domaine d'étude</strong>. Exemple : cos est paire et 2π-périodique → étude sur [0, π] suffit.</div>
+      </div>
+    
+
+      <div id="exp-ln-content" class="tab-content">
+        <h2>Exponentielle, logarithme, puissances</h2>
+        <div class="formula-grid">
+          <div class="formula-item"><div class="fn">exp(x) = eˣ</div><div class="deriv">f'(x) = eˣ</div></div>
+          <div class="formula-item"><div class="fn">ln(x)</div><div class="deriv">f'(x) = 1/x (x > 0)</div></div>
+          <div class="formula-item"><div class="fn">xᵅ (x > 0)</div><div class="deriv">f'(x) = α·xᵅ⁻¹</div></div>
+          <div class="formula-item"><div class="fn">log₁₀(x)</div><div class="deriv">f'(x) = 1/(x·ln10)</div></div>
+        </div>
+        <h3>Relations fondamentales</h3>
+        <div class="formula">eˡⁿ⁽ˣ⁾ = x  ·  ln(eˣ) = x  ·  ln(xy) = ln x + ln y</div>
+        <div class="formula">(xy)ᵅ = xᵅ·yᵅ  ·  xᵅ⁺ᵝ = xᵅ·xᵝ  ·  (xᵅ)ᵝ = xᵅᵝ</div>
+        <h3>Croissances comparées</h3>
+        <div class="card">
+          <p style="font-family:var(--font-mono);font-size:14px;margin-bottom:.5rem">Quand x → +∞ :</p>
+          <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-family:var(--font-mono);font-size:15px">
+            <span style="background:#FCEBEB;color:#791F1F;padding:4px 12px;border-radius:var(--border-radius-md)">ln(x)</span>
+            <span>≪</span>
+            <span style="background:#FAEEDA;color:#633806;padding:4px 12px;border-radius:var(--border-radius-md)">xᵅ (α>0)</span>
+            <span>≪</span>
+            <span style="background:#EAF3DE;color:#27500A;padding:4px 12px;border-radius:var(--border-radius-md)">eˣ</span>
+          </div>
+          <p style="font-size:13px;color:var(--color-text-secondary);margin-top:.75rem">Inégalités importantes : eˣ ≥ 1 + x   ·   ln(1+x) ≤ x</p>
+        </div>
+      </div>
+
+      <div id="trigo-content" class="tab-content">
+        <h2>Fonctions trigonométriques réciproques</h2>
+        <table>
+          <tr><th>Fonction</th><th>Domaine</th><th>Image</th><th>Dérivée</th></tr>
+          <tr><td>Arcsin(x)</td><td>[−1, 1]</td><td>[−π/2, π/2]</td><td>1/√(1−x²)</td></tr>
+          <tr><td>Arccos(x)</td><td>[−1, 1]</td><td>[0, π]</td><td>−1/√(1−x²)</td></tr>
+          <tr><td>Arctan(x)</td><td>ℝ</td><td>(−π/2, π/2)</td><td>1/(1+x²)</td></tr>
+        </table>
+        <div class="warn-box">La formule donnant la dérivée est <strong>admise</strong> à ce stade, mais son interprétation géométrique doit être connue (tangente à la courbe réciproque = symétrique par rapport à y = x).</div>
+        <div class="formula">Arctan(x) + Arctan(1/x) = π/2  (x > 0)</div>
+      </div>
+
+      <div id="hyp-content" class="tab-content">
+        <h2>Fonctions hyperboliques</h2>
+        <div class="formula-grid">
+        <div class="formula-item"><div class="fn">sh(x) = (eˣ−e⁻ˣ)/2</div><div class="deriv">f'(x) = ch(x)</div></div>
+        <div class="formula-item"><div class="fn">ch(x) = (eˣ+e⁻ˣ)/2</div><div class="deriv">f'(x) = sh(x)</div></div>
+        <div class="formula-item"><div class="fn">th(x) = sh/ch</div><div class="deriv">f'(x) = 1/ch²(x)</div></div>
+      </div>
+      <div class="card">
+        <h3>Formule fondamentale</h3>
+        <div class="formula">ch²(x) − sh²(x) = 1</div>
+        <p style="font-size:13px;color:var(--color-text-secondary);margin-top:.5rem">C'est la <strong>seule formule exigible</strong> au programme. Les hyperboliques réciproques (argsh, argch, argth) sont hors programme.</p>
+      </div>
+      <div class="card">
+        <h3>Analogie avec la trigonométrie</h3>
+        <table>
+          <tr><th>Circulaires</th><th>Hyperboliques</th></tr>
+          <tr><td>cos²+sin²=1</td><td>ch²−sh²=1</td></tr>
+          <tr><td>cos impaire/paire</td><td>ch paire, sh impaire</td></tr>
+          <tr><td>(cos)' = −sin</td><td>(ch)' = sh</td></tr>
+        </table>
+      </div>
+  
+
+      <div id="visu-content" class="tab-content">
+        <h2>Visualisation interactive</h2>
+        <p>Choisissez une fonction pour voir son graphe, sa dérivée et ses variations.</p>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0">
+      <button class="nav-btn active" onclick="selectFn(this,'exp')">exp(x)</button>
+      <button class="nav-btn" onclick="selectFn(this,'ln')">ln(x)</button>
+      <button class="nav-btn" onclick="selectFn(this,'arctan')">Arctan(x)</button>
+      <button class="nav-btn" onclick="selectFn(this,'sh')">sh(x)</button>
+      <button class="nav-btn" onclick="selectFn(this,'ch')">ch(x)</button>
+      <button class="nav-btn" onclick="selectFn(this,'th')">th(x)</button>
+    </div>
+    <canvas id="cv-area" height="260"></canvas>
+    <div id="fn-info" class="card" style="margin-top:.75rem"></div>
+  </div>
+</div>
+
+<div id="derivees" class="page">
+  <h1>Calcul de dérivées</h1>
+  <p class="subtitle">Partie A · Dérivation — règles et formules</p>
+
+  <h2>Règles de dérivation</h2>
+  <div class="formula-grid">
+    <div class="formula-item"><div class="fn">(u + v)'</div><div class="deriv">= u' + v'</div></div>
+    <div class="formula-item"><div class="fn">(λu)'</div><div class="deriv">= λu'</div></div>
+    <div class="formula-item"><div class="fn">(uv)'</div><div class="deriv">= u'v + uv'</div></div>
+    <div class="formula-item"><div class="fn">(u/v)'</div><div class="deriv">= (u'v − uv')/v²</div></div>
+    <div class="formula-item"><div class="fn">(g∘f)'</div><div class="deriv">= (g'∘f)·f'</div></div>
+    <div class="formula-item"><div class="fn">(f⁻¹)'(y)</div><div class="deriv">= 1/f'(f⁻¹(y))</div></div>
+  </div>
+
+  <h2>Exemples développés — cliquer pour voir</h2>
+
+  <button class="expand-btn" onclick="toggle('ex1')"><span>Dérivée de ln(sin(x))</span><span class="arrow" id="arr-ex1">▶</span></button>
+  <div class="expand-content" id="ex1">
+    <div class="card">
+      <p style="font-size:14px">On pose <code>f = ln</code> et <code>g = sin</code>. Par la règle de la composée :</p>
+      <div class="formula">(ln∘sin)'(x) = (1/sin(x))·cos(x) = cos(x)/sin(x) = 1/tan(x)</div>
+      <p style="font-size:13px;color:var(--color-text-secondary)">Domaine de validité : x ∈ ]0, π[ (ou tout intervalle où sin(x) > 0)</p>
+    </div>
+  </div>
+
+  <button class="expand-btn" onclick="toggle('ex2')"><span>Dérivée de x·eˣ</span><span class="arrow" id="arr-ex2">▶</span></button>
+  <div class="expand-content" id="ex2">
+    <div class="card">
+      <p style="font-size:14px">Règle du produit avec u = x, v = eˣ :</p>
+      <div class="formula">(x·eˣ)' = 1·eˣ + x·eˣ = (1+x)·eˣ</div>
+      <p style="font-size:13px;color:var(--color-text-secondary)">S'annule en x = −1. Minimum en −1 de valeur −e⁻¹.</p>
+    </div>
+  </div>
+
+  <button class="expand-btn" onclick="toggle('ex3')"><span>Dérivée de Arctan(x²)</span><span class="arrow" id="arr-ex3">▶</span></button>
+  <div class="expand-content" id="ex3">
+    <div class="card">
+      <p style="font-size:14px">Composée de Arctan (dérivée 1/(1+t²)) et de x² (dérivée 2x) :</p>
+      <div class="formula">(Arctan(x²))' = 2x/(1+x⁴)</div>
+    </div>
+  </div>
+
+  <button class="expand-btn" onclick="toggle('ex4')"><span>Dérivée de eˡⁿ⁽¹⁺ˣ²⁾ = 1 + x²</span><span class="arrow" id="arr-ex4">▶</span></button>
+  <div class="expand-content" id="ex4">
+    <div class="card">
+      <p style="font-size:14px">Deux méthodes :</p>
+      <div class="formula">Méthode 1 : (1+x²)' = 2x (simplification directe)
+Méthode 2 : (e^(ln(1+x²)))' = e^(ln(1+x²))·(2x/(1+x²)) = 2x ✓</div>
+    </div>
+  </div>
+
+  <h2>Dérivées d'ordre supérieur</h2>
+  <div class="card">
+    <h3>Formule de Leibniz (produit, ordre n)</h3>
+    <div class="formula">(uv)⁽ⁿ⁾ = Σₖ C(n,k)·u⁽ᵏ⁾·v⁽ⁿ⁻ᵏ⁾</div>
+    <h3 style="margin-top:1rem">Dérivées nièmes usuelles</h3>
+    <table>
+      <tr><th>f(x)</th><th>f⁽ⁿ⁾(x)</th></tr>
+      <tr><td>eˣ</td><td>eˣ</td></tr>
+      <tr><td>xᵅ</td><td>α(α−1)···(α−n+1)·xᵅ⁻ⁿ</td></tr>
+      <tr><td>sin(x)</td><td>sin(x + nπ/2)</td></tr>
+      <tr><td>cos(x)</td><td>cos(x + nπ/2)</td></tr>
+      <tr><td>1/(1−x)</td><td>n!/(1−x)ⁿ⁺¹</td></tr>
+    </table>
+  </div>
+</div>
+
+<div id="primitives" class="page">
+  <h1>Primitives et intégration</h1>
+  <p class="subtitle">Partie B · Techniques de calcul intégral</p>
+
+  <div class="tab-bar">
+    <button class="tab active" onclick="openTab('primitives','prim')">Primitives usuelles</button>
+    <button class="tab" onclick="openTab('primitives','ipp')">Intégration par parties</button>
+    <button class="tab" onclick="openTab('primitives','cv')">Changement de variable</button>
+    <button class="tab" onclick="openTab('primitives','complex')">Cas complexe</button>
+  </div>
+
+  <div id="prim-content" class="tab-content active">
+    <h2>Table des primitives fondamentales</h2>
+    <table>
+      <tr><th>f(x)</th><th>F(x) (primitive)</th><th>Conditions</th></tr>
+      <tr><td>xⁿ (n ≠ −1)</td><td>xⁿ⁺¹/(n+1)</td><td>—</td></tr>
+      <tr><td>1/x</td><td>ln|x|</td><td>x ≠ 0</td></tr>
+      <tr><td>eˣ</td><td>eˣ</td><td>—</td></tr>
+      <tr><td>eˡˣ (λ ∈ ℂ, λ≠0)</td><td>eˡˣ/λ</td><td>—</td></tr>
+      <tr><td>cos(x)</td><td>sin(x)</td><td>—</td></tr>
+      <tr><td>sin(x)</td><td>−cos(x)</td><td>—</td></tr>
+      <tr><td>1/cos²(x)</td><td>tan(x)</td><td>x ≠ π/2+kπ</td></tr>
+      <tr><td>ch(x)</td><td>sh(x)</td><td>—</td></tr>
+      <tr><td>sh(x)</td><td>ch(x)</td><td>—</td></tr>
+      <tr><td>1/(1+x²)</td><td>Arctan(x)</td><td>—</td></tr>
+      <tr><td>1/√(1−x²)</td><td>Arcsin(x)</td><td>|x| &lt; 1</td></tr>
+      <tr><td>eᵃˣcos(bx)</td><td>eᵃˣ(a·cos(bx)+b·sin(bx))/(a²+b²)</td><td>a,b ∈ ℝ</td></tr>
+    </table>
+    <div class="warn-box">Les étudiants doivent savoir calculer les primitives de <strong>1/(ax²+bx+c)</strong> et reconnaître les dérivées de fonctions composées (u'/u → ln|u|, u'·f'(u) → f(u), etc.).</div>
+  </div>
+
+  <div id="ipp-content" class="tab-content">
+    <h2>Intégration par parties</h2>
+    <div class="formula">∫ u·v' dx = [u·v] − ∫ u'·v dx</div>
+    <div class="warn-box">Pour les <strong>applications pratiques</strong>, on ne demande pas de rappeler les hypothèses de régularité (u, v de classe C¹ sur [a,b]).</div>
+
+    <h3>Méthode ILATE pour choisir u</h3>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0">
+      <span style="background:#EEEDFE;color:#3C3489;padding:6px 14px;border-radius:var(--border-radius-md);font-size:13px;font-weight:500">I — Inverse trigo</span>
+      <span style="background:#E1F5EE;color:#0F6E56;padding:6px 14px;border-radius:var(--border-radius-md);font-size:13px;font-weight:500">L — Logarithme</span>
+      <span style="background:#FAEEDA;color:#633806;padding:6px 14px;border-radius:var(--border-radius-md);font-size:13px;font-weight:500">A — Algébrique</span>
+      <span style="background:#FAECE7;color:#993C1D;padding:6px 14px;border-radius:var(--border-radius-md);font-size:13px;font-weight:500">T — Trigo</span>
+      <span style="background:#EAF3DE;color:#27500A;padding:6px 14px;border-radius:var(--border-radius-md);font-size:13px;font-weight:500">E — Exponentielle</span>
+    </div>
+    <p class="hint">Choisir u = le facteur le plus haut dans la liste. L'exponentielle est presque toujours v'.</p>
+
+    <h3>Exemples</h3>
+    <div class="ipp-demo">
+      <div class="ipp-col">
+        <strong>∫ x·eˣ dx</strong>
+        <div class="ipp-line">u = x, v' = eˣ</div>
+        <div class="ipp-line">u' = 1, v = eˣ</div>
+        <div class="ipp-line">= x·eˣ − ∫ eˣ dx</div>
+        <div class="ipp-line">= (x−1)eˣ + C</div>
+      </div>
+      <div class="ipp-col">
+        <strong>∫ ln(x) dx</strong>
+        <div class="ipp-line">u = ln(x), v' = 1</div>
+        <div class="ipp-line">u' = 1/x, v = x</div>
+        <div class="ipp-line">= x·ln(x) − ∫ 1 dx</div>
+        <div class="ipp-line">= x·ln(x) − x + C</div>
+      </div>
+    </div>
+    <div class="ipp-demo">
+      <div class="ipp-col">
+        <strong>∫ x²·eˣ dx</strong>
+        <div class="ipp-line">u = x², v' = eˣ</div>
+        <div class="ipp-line">= x²eˣ − 2∫ x·eˣ dx</div>
+        <div class="ipp-line">= x²eˣ − 2(x−1)eˣ + C</div>
+        <div class="ipp-line">= (x²−2x+2)eˣ + C</div>
+      </div>
+      <div class="ipp-col">
+        <strong>∫ Arctan(x) dx</strong>
+        <div class="ipp-line">u = Arctan(x), v' = 1</div>
+        <div class="ipp-line">u' = 1/(1+x²), v = x</div>
+        <div class="ipp-line">= x·Arctan(x) − ∫ x/(1+x²) dx</div>
+        <div class="ipp-line">= x·Arctan(x) − ½ln(1+x²) + C</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="cv-content" class="tab-content">
+    <h2>Changement de variable</h2>
+    <div class="formula">∫ f(g(x))·g'(x) dx  →  poser t = g(x)  →  ∫ f(t) dt</div>
+    <p>Pour une intégrale définie : ∫<sub>a</sub><sup>b</sup> f(g(x))g'(x)dx = ∫<sub>g(a)</sub><sup>g(b)</sup> f(t)dt</p>
+
+    <h3>Exemples interactifs</h3>
+    <div class="int-controls">
+      <div class="ctrl-group">
+        <label>Bornes d'intégration</label>
+        <input type="range" id="bA" min="0" max="15" value="0" oninput="updateCv()">
+        <span class="val" id="bA-out">a = 0</span>
+      </div>
+      <div class="ctrl-group">
+        <label>Borne supérieure</label>
+        <input type="range" id="bB" min="1" max="20" value="10" oninput="updateCv()">
+        <span class="val" id="bB-out">b = 10</span>
+      </div>
+    </div>
+    <div class="card" id="cv-result">
+      <p style="font-size:14px">∫₀¹⁰ 2x·e<sup>x²</sup> dx</p>
+      <p style="font-family:var(--font-mono);font-size:14px;margin-top:.5rem">Posons t = x² → dt = 2x·dx</p>
+      <p style="font-family:var(--font-mono);font-size:14px">= ∫₀¹⁰⁰ eᵗ dt = [eᵗ]₀¹⁰⁰ = e¹⁰⁰ − 1</p>
+    </div>
+
+    <h3>Changements classiques</h3>
+    <table>
+      <tr><th>Forme de l'intégrale</th><th>Substitution</th></tr>
+      <tr><td>∫ f(ax+b) dx</td><td>t = ax+b</td></tr>
+      <tr><td>∫ u'(x)/u(x) dx</td><td>t = u(x) → ln|u| + C</td></tr>
+      <tr><td>∫ u'(x)·f(u(x)) dx</td><td>t = u(x)</td></tr>
+      <tr><td>∫ R(sin,cos) dx</td><td>t = tan(x/2)</td></tr>
+      <tr><td>∫ f(√(a²−x²)) dx</td><td>x = a·sin(θ)</td></tr>
+    </table>
+  </div>
+
+  <div id="complex-content" class="tab-content">
+    <h2>Primitives de eᵃˣcos(bx) et eᵃˣsin(bx)</h2>
+    <div class="card">
+      <h3>Méthode par partie réelle/imaginaire</h3>
+      <div class="formula">e^(a+ib)x = eᵃˣ·(cos(bx) + i·sin(bx))</div>
+      <p style="font-size:14px;margin-top:.75rem">Primitive de e^(a+ib)x = e^(a+ib)x / (a+ib)</p>
+      <p style="font-size:14px">On multiplie par le conjugué <code>(a−ib)/(a²+b²)</code> puis on sépare parties réelle et imaginaire.</p>
+    </div>
+    <div class="formula-grid">
+      <div class="formula-item">
+        <div class="fn">∫ eᵃˣcos(bx) dx</div>
+        <div class="deriv">eᵃˣ(a·cos(bx)+b·sin(bx))/(a²+b²)</div>
+      </div>
+      <div class="formula-item">
+        <div class="fn">∫ eᵃˣsin(bx) dx</div>
+        <div class="deriv">eᵃˣ(a·sin(bx)−b·cos(bx))/(a²+b²)</div>
+      </div>
+    </div>
+    <div class="warn-box">Cette méthode est directe et évite deux intégrations par parties successives. À connaître absolument.</div>
+  </div>
+</div>
+
+<div id="eqdiff" class="page">
+  <h1>Équations différentielles linéaires</h1>
+  <p class="subtitle">Partie B · Ordre 1 et ordre 2 à coefficients constants</p>
+
+  <div class="tab-bar">
+    <button class="tab active" onclick="openTab('eqdiff','ord1')">Ordre 1</button>
+    <button class="tab" onclick="openTab('eqdiff','ord2')">Ordre 2</button>
+    <button class="tab" onclick="openTab('eqdiff','cauchy')">Problème de Cauchy</button>
+    <button class="tab" onclick="openTab('eqdiff','physique')">Applications</button>
+  </div>
+
+  <div id="ord1-content" class="tab-content active">
+    <h2>Équation linéaire du premier ordre</h2>
+    <div class="ed-schema">
+      <span>y' + a(x)·y</span> = <span class="r2">b(x)</span>
+    </div>
+    <p style="font-size:14px;margin-top:.75rem">où a et b sont des fonctions continues sur un intervalle I.</p>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <strong>Équation homogène associée</strong>
+        <p>y' + a(x)·y = 0 → solutions : y = K·e^(−A(x)) où A est une primitive de a</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <strong>Solution particulière (variation de la constante)</strong>
+        <p>On pose K = K(x) dans la solution homogène et on détermine K'(x).</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <strong>Solution générale</strong>
+        <p>y = sol. particulière + C·sol. homogène (C ∈ ℝ ou ℂ)</p>
+      </div>
+    </div>
+
+    <h3>Exemple détaillé</h3>
+    <button class="expand-btn" onclick="toggle('exed1')"><span>y' − 2y = eˣ</span><span class="arrow" id="arr-exed1">▶</span></button>
+    <div class="expand-content" id="exed1">
+      <div class="card">
+        <div class="ipp-col" style="background:var(--color-background-primary);border:none;padding:0">
+          <div class="ipp-line" style="font-family:var(--font-sans)"><strong>Homogène :</strong> y' − 2y = 0</div>
+          <div class="ipp-line">yₕ = C·e²ˣ</div>
+          <div class="ipp-line" style="font-family:var(--font-sans)"><strong>Sol. particulière :</strong> on cherche yₚ = A·eˣ</div>
+          <div class="ipp-line">A·eˣ − 2A·eˣ = eˣ → −A = 1 → A = −1</div>
+          <div class="ipp-line">yₚ = −eˣ</div>
+          <div class="ipp-line"><strong>Solution générale : y = C·e²ˣ − eˣ</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ord2-content" class="tab-content">
+    <h2>Équation linéaire du second ordre à coefficients constants</h2>
+    <div class="ed-schema">
+      <span>y'' + a·y' + b·y</span> = <span class="r2">f(x)</span>
+    </div>
+
+    <h3 style="margin-top:1.25rem">Équation caractéristique</h3>
+    <div class="formula">r² + a·r + b = 0</div>
+
+    <div style="margin:1rem 0">
+      <button class="expand-btn" onclick="toggle('disc1')"><span>Δ > 0 : deux racines réelles r₁ ≠ r₂</span><span class="arrow" id="arr-disc1">▶</span></button>
+      <div class="expand-content" id="disc1">
+        <div class="card"><div class="formula">yₕ = C₁·eʳ¹ˣ + C₂·eʳ²ˣ</div></div>
+      </div>
+
+      <button class="expand-btn" onclick="toggle('disc2')"><span>Δ = 0 : racine double r₀</span><span class="arrow" id="arr-disc2">▶</span></button>
+      <div class="expand-content" id="disc2">
+        <div class="card"><div class="formula">yₕ = (C₁ + C₂·x)·eʳ⁰ˣ</div></div>
+      </div>
+
+      <button class="expand-btn" onclick="toggle('disc3')"><span>Δ &lt; 0 : racines complexes conjuguées α ± iβ</span><span class="arrow" id="arr-disc3">▶</span></button>
+      <div class="expand-content" id="disc3">
+        <div class="card">
+          <div class="formula">yₕ = eᵅˣ(C₁·cos(βx) + C₂·sin(βx))</div>
+          <p style="font-size:13px;color:var(--color-text-secondary);margin-top:.5rem">Solutions réelles si a, b réels.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3>Second membre particulier</h3>
+    <div class="warn-box">Les étudiants doivent savoir déterminer une solution particulière dans le cas d'un second membre :<br>
+    • Polynôme : chercher yₚ polynôme de même degré (ou degré + multiplicité de 0)<br>
+    • A·eˡˣ : chercher yₚ = P·xᵐ·eˡˣ (m = multiplicité de λ comme racine de l'éq. car.)<br>
+    • B·cos(ωx) ou B·sin(ωx) : passer par l'exponentielle complexe</div>
+
+    <h3>Exemple — oscillateur harmonique</h3>
+    <button class="expand-btn" onclick="toggle('exed2')"><span>y'' + 2y' + 5y = cos(x)</span><span class="arrow" id="arr-exed2">▶</span></button>
+    <div class="expand-content" id="exed2">
+      <div class="card">
+        <div class="ipp-col" style="background:var(--color-background-primary);border:none;padding:0">
+          <div class="ipp-line">Éq. car. : r²+2r+5=0 → Δ=−16 → r = −1 ± 2i</div>
+          <div class="ipp-line">yₕ = e⁻ˣ(C₁cos(2x)+C₂sin(2x))</div>
+          <div class="ipp-line">Second membre : cos(x) → chercher yₚ = aeˣ·cos(x)+beˣ·sin(x)... Non !</div>
+          <div class="ipp-line">Passer par e^(ix), sol. particulière : A/(−1+2i+5) = A/(4+2i)</div>
+          <div class="ipp-line">A = 1/(4+2i) = (4−2i)/20 = (2−i)/10</div>
+          <div class="ipp-line">yₚ = Re((2−i)/10·eˡˣ) = (2cos(x)+sin(x))/10</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="cauchy-content" class="tab-content">
+    <h2>Problème de Cauchy</h2>
+    <div class="card">
+      <h3>Théorème (admis)</h3>
+      <p style="font-size:14px">Pour toute condition initiale (x₀, y₀, y₁), le problème de Cauchy :</p>
+      <div class="formula">y'' + ay' + by = f(x), y(x₀) = y₀, y'(x₀) = y₁</div>
+      <p style="font-size:14px;margin-top:.75rem">admet une <strong>unique solution</strong> sur tout intervalle I contenant x₀ sur lequel f est continue.</p>
+      <div class="warn-box" style="margin-top:.75rem">La démonstration de ce résultat est <strong>hors programme</strong>.</div>
+    </div>
+
+    <h3>Résolution complète — méthode</h3>
+    <div class="step"><div class="step-num">1</div><div class="step-body"><strong>Résoudre l'homogène</strong><p>Calculer le discriminant, identifier le type de racines, écrire yₕ.</p></div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-body"><strong>Trouver une solution particulière</strong><p>Selon la forme du second membre : exponentielle, polynôme, trig…</p></div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-body"><strong>Solution générale</strong><p>y = yₚ + yₕ avec les constantes C₁, C₂.</p></div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-body"><strong>Conditions initiales</strong><p>Calculer y(x₀) et y'(x₀), résoudre le système en C₁, C₂.</p></div></div>
+  </div>
+
+  <div id="physique-content" class="tab-content">
+    <h2>Applications aux sciences</h2>
+    <div class="card">
+      <h3>Circuit RC (ordre 1)</h3>
+      <div class="formula">RC·u'(t) + u(t) = E</div>
+      <p style="font-size:14px;margin-top:.5rem">Solution : u(t) = E + (u₀−E)·e^(−t/RC) → convergence vers E (régime permanent).</p>
+    </div>
+    <div class="card">
+      <h3>Oscillateur harmonique amorti (ordre 2)</h3>
+      <div class="formula">m·x'' + k·x' + ω₀²·m·x = F(t)</div>
+      <p style="font-size:14px;margin-top:.5rem">Trois régimes : sur-amorti (Δ>0), critique (Δ=0), sous-amorti/oscillant (Δ&lt;0).</p>
+    </div>
+    <div class="card">
+      <h3>Croissance/décroissance (ordre 1)</h3>
+      <div class="formula">N'(t) = λ·N(t)  →  N(t) = N₀·eˡᵗ</div>
+      <p style="font-size:14px;margin-top:.5rem">Radioactivité (λ&lt;0), croissance bactérienne (λ>0), intérêts composés.</p>
+    </div>
+  </div>
+</div>
+
+<div id="entrainer" class="page">
+  <h1>S'entraîner — QCM</h1>
+  <p class="subtitle">Banque de questions · 8 tirées au sort à chaque session</p>
+
+  <div class="score-bar">
+    <div>
+      <span class="score-num" id="sc-num">0/0</span><br>
+      <span class="score-label" id="sc-label">Commencez le QCM</span>
+    </div>
+    <div class="progress-outer"><div class="progress-inner" id="sc-bar" style="width:0%"></div></div>
+    <button class="new-quiz-btn" onclick="startQuiz()">↻ Nouveau QCM</button>
+  </div>
+
+  <div class="quiz-wrap" id="quiz-wrap"></div>
+</div>
+  </main>
+</body>
+<script src="script.js"></script>
+</html>
+
+
+
+
+
